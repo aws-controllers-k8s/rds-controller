@@ -440,7 +440,24 @@ func getCloudwatchLogExportsConfigDifferences(cloudwatchLogExportsConfigDesired 
 // delta does not fire on every reconcile after AWS auto-upgrades the minor
 // version. Used by the delta_pre_compare hook to normalize EngineVersion.
 func requireEngineVersionUpdate(desiredEngineVersion *string, latestEngineVersion *string, autoMinorVersionUpgrade bool) bool {
-	desiredMajorEngineVersion := majorEngineVersionRegexp.FindString(*desiredEngineVersion)
-	latestMajorEngineVersion := majorEngineVersionRegexp.FindString(*latestEngineVersion)
-	return !autoMinorVersionUpgrade || desiredMajorEngineVersion != latestMajorEngineVersion
+	return !autoMinorVersionUpgrade || isMajorVersionUpgrade(desiredEngineVersion, latestEngineVersion)
+}
+
+// isMajorVersionUpgrade reports whether the desired engine version is in a
+// different major version family than the latest observed engine version.
+func isMajorVersionUpgrade(desiredEngineVersion *string, latestEngineVersion *string) bool {
+	if desiredEngineVersion == nil || latestEngineVersion == nil {
+		return false
+	}
+	return majorEngineVersionRegexp.FindString(*desiredEngineVersion) != majorEngineVersionRegexp.FindString(*latestEngineVersion)
+}
+
+// dbInstanceParameterGroupNameForUpdate returns the instance parameter group
+// to send to ModifyDBCluster, which AWS only accepts on a major upgrade.
+func dbInstanceParameterGroupNameForUpdate(desired, latest *resource, delta *ackcompare.Delta) *string {
+	if !delta.DifferentAt("Spec.EngineVersion") ||
+		!isMajorVersionUpgrade(desired.ko.Spec.EngineVersion, latest.ko.Spec.EngineVersion) {
+		return nil
+	}
+	return desired.ko.Spec.DBInstanceParameterGroupName
 }

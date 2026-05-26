@@ -25,3 +25,5 @@
 		input.EnablePerformanceInsights = desired.ko.Spec.EnablePerformanceInsights
 		input.PerformanceInsightsKMSKeyId = desired.ko.Spec.PerformanceInsightsKMSKeyID
 	}
+
+	input.DBInstanceParameterGroupName = dbInstanceParameterGroupNameForUpdate(desired, latest, delta)

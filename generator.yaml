@@ -262,6 +262,18 @@ resources:
         references:
           resource: DBClusterParameterGroup
           path: Spec.Name
+      DBInstanceParameterGroupName:
+        from:
+          operation: ModifyDBCluster
+          path: DBInstanceParameterGroupName
+        # Written only by sdk_update_post_build_request, on a major
+        # engine version upgrade.
+        set:
+          - method: Update
+            ignore: to
+        references:
+          resource: DBParameterGroup
+          path: Spec.Name
       DBSubnetGroupName:
         references:
           resource: DBSubnetGroup
