@@ -378,13 +378,6 @@ func newResourceDelta(
 			delta.Add("Spec.StorageEncrypted", a.ko.Spec.StorageEncrypted, b.ko.Spec.StorageEncrypted)
 		}
 	}
-	if ackcompare.HasNilDifference(a.ko.Spec.StorageThroughput, b.ko.Spec.StorageThroughput) {
-		delta.Add("Spec.StorageThroughput", a.ko.Spec.StorageThroughput, b.ko.Spec.StorageThroughput)
-	} else if a.ko.Spec.StorageThroughput != nil && b.ko.Spec.StorageThroughput != nil {
-		if *a.ko.Spec.StorageThroughput != *b.ko.Spec.StorageThroughput {
-			delta.Add("Spec.StorageThroughput", a.ko.Spec.StorageThroughput, b.ko.Spec.StorageThroughput)
-		}
-	}
 	if ackcompare.HasNilDifference(a.ko.Spec.TDECredentialARN, b.ko.Spec.TDECredentialARN) {
 		delta.Add("Spec.TDECredentialARN", a.ko.Spec.TDECredentialARN, b.ko.Spec.TDECredentialARN)
 	} else if a.ko.Spec.TDECredentialARN != nil && b.ko.Spec.TDECredentialARN != nil {

@@ -94,3 +94,83 @@ func TestSetIAMDatabaseAuthenticationFromStatus(t *testing.T) {
 		})
 	}
 }
+
+// TestCompareStorageThroughput validates that an explicit storageThroughput
+// of 0 matches RDS omitting the field, while other differences still produce
+// a delta.
+func TestCompareStorageThroughput(t *testing.T) {
+	tests := []struct {
+		name            string
+		desired         *int64
+		latest          *int64
+		expectDifferent bool
+	}{
+		{
+			name:            "desired 0 and latest missing are equal",
+			desired:         aws.Int64(0),
+			latest:          nil,
+			expectDifferent: false,
+		},
+		{
+			name:            "desired 0 and latest 0 are equal",
+			desired:         aws.Int64(0),
+			latest:          aws.Int64(0),
+			expectDifferent: false,
+		},
+		{
+			name:            "both missing are equal",
+			desired:         nil,
+			latest:          nil,
+			expectDifferent: false,
+		},
+		{
+			name:            "desired missing and latest 125 differ",
+			desired:         nil,
+			latest:          aws.Int64(125),
+			expectDifferent: true,
+		},
+		{
+			name:            "desired 125 and latest missing differ",
+			desired:         aws.Int64(125),
+			latest:          nil,
+			expectDifferent: true,
+		},
+		{
+			name:            "desired 0 and latest 125 differ",
+			desired:         aws.Int64(0),
+			latest:          aws.Int64(125),
+			expectDifferent: true,
+		},
+		{
+			name:            "desired 500 and latest 125 differ",
+			desired:         aws.Int64(500),
+			latest:          aws.Int64(125),
+			expectDifferent: true,
+		},
+		{
+			name:            "matching values are equal",
+			desired:         aws.Int64(125),
+			latest:          aws.Int64(125),
+			expectDifferent: false,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			desired := &resource{
+				ko: &svcapitypes.DBInstance{
+					Spec: svcapitypes.DBInstanceSpec{StorageThroughput: tc.desired},
+				},
+			}
+			latest := &resource{
+				ko: &svcapitypes.DBInstance{
+					Spec: svcapitypes.DBInstanceSpec{StorageThroughput: tc.latest},
+				},
+			}
+
+			delta := newResourceDelta(desired, latest)
+			assert.Equal(t, tc.expectDifferent, delta.DifferentAt("Spec.StorageThroughput"),
+				"unexpected Spec.StorageThroughput delta result for case %q", tc.name)
+		})
+	}
+}

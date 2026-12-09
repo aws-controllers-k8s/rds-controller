@@ -1,0 +1,17 @@
+apiVersion: rds.services.k8s.aws/v1alpha1
+kind: DBInstance
+metadata:
+  name: $DB_INSTANCE_ID
+spec:
+  allocatedStorage: 20
+  # Disable automated backups since it adds time to the provisioning
+  # workflow...
+  backupRetentionPeriod: 0
+  dbInstanceClass: db.t4g.micro
+  dbInstanceIdentifier: $DB_INSTANCE_ID
+  engine: postgres
+  engineVersion: "17"
+  manageMasterUserPassword: true
+  masterUsername: dbadmin
+  multiAZ: false
+  storageType: gp3

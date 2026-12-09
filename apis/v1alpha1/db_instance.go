@@ -1138,6 +1138,9 @@ type DBInstanceSpec struct {
 	// This setting applies only to the gp3 storage type.
 	//
 	// This setting doesn't apply to Amazon Aurora or RDS Custom DB instances.
+	//
+	// When changing spec.storageType from gp2 or gp3 to io1 or io2, set
+	// spec.storageThroughput to 0 in the same change.
 	StorageThroughput *int64 `json:"storageThroughput,omitempty"`
 	// The storage type to associate with the DB instance.
 	//
