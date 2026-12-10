@@ -578,6 +578,10 @@ resources:
       StorageThroughput:
         late_initialize:
           skip_incomplete_check: {}
+        compare:
+          # Compared in customPreCompare so that an explicit 0 in desired
+          # matches RDS omitting the field (io1/io2 after a conversion).
+          is_ignored: true
       StorageType:
         late_initialize:
           skip_incomplete_check: {}

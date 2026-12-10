@@ -145,6 +145,7 @@ func customPreCompare(delta *ackcompare.Delta, a *resource, b *resource) {
 	// treat them as different, such as spec has 14, status has 14.1
 	// controller should treat them as same
 	reconcileEngineVersion(a, b)
+	compareStorageThroughput(delta, a, b)
 	compareTags(delta, a, b)
 	compareSecretReferenceChanges(delta, a, b)
 
@@ -677,6 +678,29 @@ func (rm *resourceManager) getTags(
 		})
 	}
 	return tags, nil
+}
+
+// compareStorageThroughput adds a difference to the delta if the desired and
+// latest StorageThroughput differ. RDS omits StorageThroughput for storage
+// types that do not support it (for example io1/io2 after a conversion from
+// gp3), so a desired value of 0 is treated as equal to a missing latest value.
+// Without this, an explicit 0 produces a throughput-only ModifyDBInstance that
+// RDS rejects.
+func compareStorageThroughput(
+	delta *ackcompare.Delta,
+	a *resource,
+	b *resource,
+) {
+	desired := a.ko.Spec.StorageThroughput
+	latest := b.ko.Spec.StorageThroughput
+	if ackcompare.IsZeroEqualsNil(desired, latest) {
+		return
+	}
+	if ackcompare.HasNilDifference(desired, latest) {
+		delta.Add("Spec.StorageThroughput", desired, latest)
+	} else if desired != nil && latest != nil && *desired != *latest {
+		delta.Add("Spec.StorageThroughput", desired, latest)
+	}
 }
 
 // compareTags adds a difference to the delta if the supplied resources have
