@@ -280,6 +280,16 @@
       "type": "boolean",
       "default": false
    },
+    "lazyBindReconcilers": {
+      "description": "Defer binding reconcilers for CRDs that are not installed until they become available.",
+      "type": "boolean",
+      "default": false
+   },
+    "lazyBindRetryInterval": {
+      "description": "How often to check for missing CRDs when lazyBindReconcilers is true, as a Go duration (e.g. 10s, 1m).",
+      "type": "string",
+      "default": "10s"
+   },
     "serviceAccount": {
       "description": "ServiceAccount settings",
       "properties": {
