@@ -1612,6 +1612,8 @@ func (rm *resourceManager) sdkUpdate(
 		input.PerformanceInsightsKMSKeyId = desired.ko.Spec.PerformanceInsightsKMSKeyID
 	}
 
+	input.DBInstanceParameterGroupName = dbInstanceParameterGroupNameForUpdate(desired, latest, delta)
+
 	var resp *svcsdk.ModifyDBClusterOutput
 	_ = resp
 	resp, err = rm.sdkapi.ModifyDBCluster(ctx, input)

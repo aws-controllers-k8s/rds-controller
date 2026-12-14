@@ -191,3 +191,84 @@ func TestNewUpdateRequestPayload_ServerlessV2ScalingConfiguration_SecondsUntilAu
 		*input.ServerlessV2ScalingConfiguration.SecondsUntilAutoPause,
 	)
 }
+
+func TestDBInstanceParameterGroupNameForUpdate(t *testing.T) {
+	cluster := func(engineVersion string, pgName *string) *resource {
+		return &resource{
+			ko: &svcapitypes.DBCluster{
+				Spec: svcapitypes.DBClusterSpec{
+					DBClusterIdentifier:          aws.String("test-cluster"),
+					EngineVersion:                aws.String(engineVersion),
+					DBInstanceParameterGroupName: pgName,
+				},
+			},
+		}
+	}
+
+	tests := []struct {
+		name               string
+		desired            *resource
+		latest             *resource
+		engineVersionDelta bool
+		expected           *string
+	}{
+		{
+			name:               "major upgrade",
+			desired:            cluster("17.1", aws.String("custom-pg-17")),
+			latest:             cluster("16.4", aws.String("custom-pg-17")),
+			engineVersionDelta: true,
+			expected:           aws.String("custom-pg-17"),
+		},
+		{
+			name:     "no engine version change",
+			desired:  cluster("16.4", aws.String("custom-pg-16")),
+			latest:   cluster("16.4", nil),
+			expected: nil,
+		},
+		{
+			name:               "minor upgrade",
+			desired:            cluster("14.18", aws.String("custom-pg-14")),
+			latest:             cluster("14.15", nil),
+			engineVersionDelta: true,
+			expected:           nil,
+		},
+		{
+			name:               "major upgrade without parameter group",
+			desired:            cluster("17.1", nil),
+			latest:             cluster("16.4", nil),
+			engineVersionDelta: true,
+			expected:           nil,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			delta := ackcompare.NewDelta()
+			if tt.engineVersionDelta {
+				delta.Add("Spec.EngineVersion", tt.latest.ko.Spec.EngineVersion, tt.desired.ko.Spec.EngineVersion)
+			} else {
+				delta.Add("Spec.DBInstanceParameterGroupName", tt.latest.ko.Spec.DBInstanceParameterGroupName, tt.desired.ko.Spec.DBInstanceParameterGroupName)
+			}
+			assert.Equal(t, tt.expected, dbInstanceParameterGroupNameForUpdate(tt.desired, tt.latest, delta))
+		})
+	}
+}
+
+func TestNewUpdateRequestPayload_DBInstanceParameterGroupNameNotGenerated(t *testing.T) {
+	rm := &resourceManager{}
+	desired := &resource{
+		ko: &svcapitypes.DBCluster{
+			Spec: svcapitypes.DBClusterSpec{
+				DBClusterIdentifier:          aws.String("test-cluster"),
+				DBInstanceParameterGroupName: aws.String("custom-pg-16"),
+			},
+		},
+	}
+	delta := ackcompare.NewDelta()
+	delta.Add("Spec.DBInstanceParameterGroupName", nil, desired.ko.Spec.DBInstanceParameterGroupName)
+
+	input, err := rm.newUpdateRequestPayload(context.Background(), desired, delta)
+
+	assert.NoError(t, err)
+	assert.Nil(t, input.DBInstanceParameterGroupName)
+}

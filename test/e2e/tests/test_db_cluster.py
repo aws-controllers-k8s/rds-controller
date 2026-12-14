@@ -20,8 +20,8 @@ import logging
 import pytest
 from acktest.k8s import resource as k8s
 from acktest.resources import random_suffix_name
-from e2e import (CRD_GROUP, CRD_VERSION, condition, db_cluster,
-                 load_rds_resource, service_marker, tag)
+from e2e import (CRD_GROUP, CRD_VERSION, condition, db_cluster, db_instance,
+                 db_parameter_group, load_rds_resource, service_marker, tag)
 from e2e.fixtures import k8s_secret
 from e2e.replacement_values import REPLACEMENT_VALUES
 
@@ -51,6 +51,20 @@ DELETE_WAIT_AFTER_SECONDS = 120
 CHECK_STATUS_WAIT_SECONDS = 60*2
 
 MODIFY_WAIT_AFTER_SECONDS = 20
+
+# A major version upgrade of an Aurora PostgreSQL cluster takes considerably
+# longer than a normal modification, since Aurora snapshots and clones the
+# cluster volume before running pg_upgrade.
+MAJOR_UPGRADE_TIMEOUT_SECONDS = 60*30
+
+MAX_WAIT_FOR_SYNCED_MINUTES = 20
+
+# Must be a valid major version upgrade target for the engine version in
+# db_cluster_aurora_postgres.yaml. To refresh:
+#   aws rds describe-db-engine-versions --engine aurora-postgresql \
+#     --engine-version <current> \
+#     --query 'DBEngineVersions[].ValidUpgradeTarget[?IsMajorVersionUpgrade==`true`].EngineVersion'
+MAJOR_UPGRADE_ENGINE_VERSION = "15.18"
 
 # MUP == Master user password...
 MUP_NS = "default"
@@ -198,6 +212,114 @@ def aurora_postgres_cluster_log_exports(k8s_secret):
         pass
 
     db_cluster.wait_until_deleted(db_cluster_id)
+
+@pytest.fixture
+def aurora_postgres15_parameter_group():
+    pg_name = random_suffix_name("pg-aurora-pg15", 24)
+
+    replacements = REPLACEMENT_VALUES.copy()
+    replacements["DB_PARAMETER_GROUP_NAME"] = pg_name
+    replacements["DB_PARAMETER_GROUP_DESC"] = "Aurora PG 15 instance params"
+
+    resource_data = load_rds_resource(
+        "db_parameter_group_aurora_postgresql15",
+        additional_replacements=replacements,
+    )
+
+    ref = k8s.CustomResourceReference(
+        CRD_GROUP, CRD_VERSION, 'dbparametergroups',
+        pg_name, namespace="default",
+    )
+    k8s.create_custom_resource(ref, resource_data)
+    cr = k8s.wait_resource_consumed_by_controller(ref)
+    assert cr is not None
+    assert k8s.wait_on_condition(ref, "ACK.ResourceSynced", "True", wait_periods=10)
+
+    yield (ref, pg_name)
+
+    try:
+        _, deleted = k8s.delete_custom_resource(ref, 3, 10)
+        assert deleted
+        time.sleep(MODIFY_WAIT_AFTER_SECONDS)
+    except:
+        pass
+
+    db_parameter_group.wait_until_deleted(pg_name)
+
+
+@pytest.fixture
+def aurora_postgres_cluster_with_instance(k8s_secret, aurora_postgres15_parameter_group):
+    _, pg_name = aurora_postgres15_parameter_group
+    db_cluster_id = random_suffix_name("my-aurora-pg-upgrade", 32)
+    db_instance_id = random_suffix_name("my-aurora-pg-upgrade-inst", 32)
+    secret = k8s_secret(
+        MUP_NS,
+        random_suffix_name("clustersecret", 32),
+        MUP_SEC_KEY,
+        MUP_SEC_VAL,
+    )
+
+    cluster_data = load_rds_resource(
+        "db_cluster_aurora_postgres",
+        additional_replacements={
+            "DB_CLUSTER_ID": db_cluster_id,
+            "MASTER_USER_PASS_SECRET_NAMESPACE": secret.ns,
+            "MASTER_USER_PASS_SECRET_NAME": secret.name,
+            "MASTER_USER_PASS_SECRET_KEY": secret.key,
+        },
+    )
+    cluster_ref = k8s.CustomResourceReference(
+        CRD_GROUP, CRD_VERSION, RESOURCE_PLURAL,
+        db_cluster_id, namespace="default",
+    )
+    instance_data = load_rds_resource(
+        "db_instance_aurora_postgres",
+        additional_replacements={
+            "DB_INSTANCE_ID": db_instance_id,
+            "DB_CLUSTER_ID": db_cluster_id,
+        },
+    )
+    instance_ref = k8s.CustomResourceReference(
+        CRD_GROUP, CRD_VERSION, 'dbinstances',
+        db_instance_id, namespace="default",
+    )
+
+    k8s.create_custom_resource(cluster_ref, cluster_data)
+    try:
+        assert k8s.wait_resource_consumed_by_controller(cluster_ref) is not None
+        k8s.create_custom_resource(instance_ref, instance_data)
+        assert k8s.wait_resource_consumed_by_controller(instance_ref) is not None
+        db_instance.wait_until(
+            db_instance_id,
+            db_instance.status_matches('available'),
+        )
+    except:
+        _delete_cluster_with_instance(
+            cluster_ref, db_cluster_id, instance_ref, db_instance_id,
+        )
+        raise
+
+    yield (cluster_ref, db_cluster_id, db_instance_id, pg_name)
+
+    _delete_cluster_with_instance(
+        cluster_ref, db_cluster_id, instance_ref, db_instance_id,
+    )
+
+
+def _delete_cluster_with_instance(cluster_ref, db_cluster_id, instance_ref, db_instance_id):
+    try:
+        k8s.delete_custom_resource(instance_ref, 3, 10)
+    except:
+        pass
+    db_instance.wait_until_deleted(db_instance_id)
+
+    try:
+        k8s.delete_custom_resource(cluster_ref, 3, 10)
+        time.sleep(DELETE_WAIT_AFTER_SECONDS)
+    except:
+        pass
+    db_cluster.wait_until_deleted(db_cluster_id)
+
 
 @service_marker
 @pytest.mark.target
@@ -626,3 +748,48 @@ class TestDBCluster:
         assert cfg["MinCapacity"] == expected_min_2
         assert cfg["MaxCapacity"] == expected_max_2
         assert cfg["SecondsUntilAutoPause"] == expected_seconds
+
+    def test_major_version_upgrade_with_instance_parameter_group(
+        self, aurora_postgres_cluster_with_instance,
+    ):
+        ref, db_cluster_id, db_instance_id, pg_name = aurora_postgres_cluster_with_instance
+
+        db_cluster.wait_until(
+            db_cluster_id,
+            db_cluster.status_matches('available'),
+        )
+
+        current = db_cluster.get(db_cluster_id)
+        assert current is not None
+        assert not current["EngineVersion"].startswith("15.")
+
+        k8s.patch_custom_resource(
+            ref,
+            {
+                "spec": {
+                    "engineVersion": MAJOR_UPGRADE_ENGINE_VERSION,
+                    "dbInstanceParameterGroupName": pg_name,
+                },
+            },
+        )
+        assert k8s.wait_on_condition(ref, "ACK.ResourceSynced", "False", wait_periods=3)
+
+        db_cluster.wait_until(
+            db_cluster_id,
+            db_cluster.AttributeMatcher("EngineVersion", MAJOR_UPGRADE_ENGINE_VERSION),
+            timeout_seconds=MAJOR_UPGRADE_TIMEOUT_SECONDS,
+        )
+
+        assert k8s.wait_on_condition(
+            ref, "ACK.ResourceSynced", "True",
+            wait_periods=MAX_WAIT_FOR_SYNCED_MINUTES,
+        )
+
+        latest = db_cluster.get(db_cluster_id)
+        assert latest is not None
+        assert latest["EngineVersion"] == MAJOR_UPGRADE_ENGINE_VERSION
+
+        instance = db_instance.get(db_instance_id)
+        assert instance is not None
+        assert instance["EngineVersion"] == MAJOR_UPGRADE_ENGINE_VERSION
+        assert [g["DBParameterGroupName"] for g in instance["DBParameterGroups"]] == [pg_name]
