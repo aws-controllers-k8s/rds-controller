@@ -174,3 +174,70 @@ func TestCompareStorageThroughput(t *testing.T) {
 		})
 	}
 }
+
+func TestSetOptionGroupNameFromStatus(t *testing.T) {
+	membership := func(name, status string) *svcapitypes.OptionGroupMembership {
+		return &svcapitypes.OptionGroupMembership{OptionGroupName: aws.String(name), Status: aws.String(status)}
+	}
+	tests := []struct {
+		name            string
+		desired         svcapitypes.DBInstanceSpec
+		observed        []*svcapitypes.OptionGroupMembership
+		expectDifferent bool
+	}{
+		{
+			name:            "change after creation is detected",
+			desired:         svcapitypes.DBInstanceSpec{OptionGroupName: aws.String("og-b")},
+			observed:        []*svcapitypes.OptionGroupMembership{membership("og-a", "in-sync")},
+			expectDifferent: true,
+		},
+		{
+			name:            "matching state is not a difference",
+			desired:         svcapitypes.DBInstanceSpec{OptionGroupName: aws.String("og-a")},
+			observed:        []*svcapitypes.OptionGroupMembership{membership("og-a", "in-sync")},
+			expectDifferent: false,
+		},
+		{
+			name:    "pending change is not a difference",
+			desired: svcapitypes.DBInstanceSpec{OptionGroupName: aws.String("og-b")},
+			observed: []*svcapitypes.OptionGroupMembership{
+				membership("og-a", "removing"),
+				membership("og-b", "applying"),
+			},
+			expectDifferent: false,
+		},
+		{
+			name:            "unset in the spec is left alone",
+			desired:         svcapitypes.DBInstanceSpec{},
+			observed:        []*svcapitypes.OptionGroupMembership{membership("default:mysql-8-0", "in-sync")},
+			expectDifferent: false,
+		},
+		{
+			name: "cluster members are left alone",
+			desired: svcapitypes.DBInstanceSpec{
+				DBClusterIdentifier: aws.String("my-cluster"),
+				OptionGroupName:     aws.String("og-b"),
+			},
+			observed:        []*svcapitypes.OptionGroupMembership{membership("og-a", "in-sync")},
+			expectDifferent: false,
+		},
+		{
+			name:            "no memberships is not a difference",
+			desired:         svcapitypes.DBInstanceSpec{OptionGroupName: aws.String("og-a")},
+			expectDifferent: false,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			desired := &resource{ko: &svcapitypes.DBInstance{Spec: tc.desired}}
+			latest := &resource{ko: desired.ko.DeepCopy()}
+			latest.ko.Status.OptionGroupMemberships = tc.observed
+
+			setOptionGroupNameFromStatus(desired, latest)
+
+			delta := newResourceDelta(desired, latest)
+			assert.Equal(t, tc.expectDifferent, delta.DifferentAt("Spec.OptionGroupName"))
+		})
+	}
+}

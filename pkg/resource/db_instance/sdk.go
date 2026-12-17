@@ -895,6 +895,7 @@ func (rm *resourceManager) sdkFind(
 		}
 	}
 	setIAMDatabaseAuthenticationFromStatus(r, &resource{ko})
+	setOptionGroupNameFromStatus(r, &resource{ko})
 
 	// We currently do not set spec value for EnableCloudwatchLogsExports
 	// and instead only set the status field.
