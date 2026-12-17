@@ -22,3 +22,9 @@ resources:
           These are ONLY user-defined parameter overrides for the DB parameter group.
 
           This does not contain default or system parameters.
+  DBInstance:
+    fields:
+      StorageThroughput:
+        append: |
+          When changing spec.storageType from gp2 or gp3 to io1 or io2, set
+          spec.storageThroughput to 0 in the same change.

@@ -1492,6 +1492,9 @@ spec:
                   This setting applies only to the gp3 storage type.
 
                   This setting doesn't apply to Amazon Aurora or RDS Custom DB instances.
+
+                  When changing spec.storageType from gp2 or gp3 to io1 or io2, set
+                  spec.storageThroughput to 0 in the same change.
                 format: int64
                 type: integer
               storageType:
