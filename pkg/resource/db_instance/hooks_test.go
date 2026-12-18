@@ -198,6 +198,12 @@ func TestSetOptionGroupNameFromStatus(t *testing.T) {
 			expectDifferent: false,
 		},
 		{
+			name:            "case only difference is not a difference",
+			desired:         svcapitypes.DBInstanceSpec{OptionGroupName: aws.String("OG-A")},
+			observed:        []*svcapitypes.OptionGroupMembership{membership("og-a", "in-sync")},
+			expectDifferent: false,
+		},
+		{
 			name:    "pending change is not a difference",
 			desired: svcapitypes.DBInstanceSpec{OptionGroupName: aws.String("og-b")},
 			observed: []*svcapitypes.OptionGroupMembership{

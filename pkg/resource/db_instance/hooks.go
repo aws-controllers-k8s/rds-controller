@@ -839,7 +839,10 @@ func setOptionGroupNameFromStatus(desired *resource, latest *resource) {
 		if s := aws.ToString(m.Status); s == "removing" || strings.HasSuffix(s, "removal") {
 			continue
 		}
-		latest.ko.Spec.OptionGroupName = m.OptionGroupName
+		// RDS reports the name in lower case.
+		if !strings.EqualFold(*desired.ko.Spec.OptionGroupName, *m.OptionGroupName) {
+			latest.ko.Spec.OptionGroupName = m.OptionGroupName
+		}
 		return
 	}
 }
