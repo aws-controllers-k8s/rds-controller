@@ -446,10 +446,14 @@ resources:
     update_operation:
       omit_unchanged_fields: true
     fields:
+      # RDS can move an instance to another zone (Multi-AZ failover), and
+      # ModifyDBInstance can't move it back.
       AvailabilityZone:
         late_initialize:
           skip_incomplete_check: {}
         is_immutable: true
+        compare:
+          is_ignored: true
       DBInstanceIdentifier:
         is_primary_key: true
       DBInstanceStatus:

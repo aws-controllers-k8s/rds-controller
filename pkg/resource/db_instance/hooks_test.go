@@ -247,3 +247,41 @@ func TestSetOptionGroupNameFromStatus(t *testing.T) {
 		})
 	}
 }
+
+// TestNewResourceDelta_AvailabilityZone validates that a zone chosen by RDS,
+// for example in a Multi-AZ failover, does not lead to an update.
+func TestNewResourceDelta_AvailabilityZone(t *testing.T) {
+	instance := func(zone *string, multiAZ bool) *resource {
+		return &resource{ko: &svcapitypes.DBInstance{Spec: svcapitypes.DBInstanceSpec{
+			AvailabilityZone: zone,
+			MultiAZ:          aws.Bool(multiAZ),
+		}}}
+	}
+	tests := []struct {
+		name    string
+		desired *resource
+		latest  *resource
+	}{
+		{
+			name:    "failover of a Multi-AZ instance",
+			desired: instance(aws.String("us-west-2a"), true),
+			latest:  instance(aws.String("us-west-2b"), true),
+		},
+		{
+			name:    "instance made Single-AZ after a failover",
+			desired: instance(aws.String("us-west-2a"), false),
+			latest:  instance(aws.String("us-west-2b"), false),
+		},
+		{
+			name:    "zone not set in the spec",
+			desired: instance(nil, true),
+			latest:  instance(aws.String("us-west-2b"), true),
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			delta := newResourceDelta(tt.desired, tt.latest)
+			assert.Empty(t, delta.Differences)
+		})
+	}
+}
