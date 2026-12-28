@@ -827,3 +827,22 @@ func setIAMDatabaseAuthenticationFromStatus(desired *resource, latest *resource)
 	}
 	latest.ko.Spec.EnableIAMDatabaseAuthentication = latest.ko.Status.IAMDatabaseAuthenticationEnabled
 }
+
+func setOptionGroupNameFromStatus(desired *resource, latest *resource) {
+	if desired.ko.Spec.OptionGroupName == nil || desired.ko.Spec.DBClusterIdentifier != nil {
+		return
+	}
+	for _, m := range latest.ko.Status.OptionGroupMemberships {
+		if m == nil || m.OptionGroupName == nil {
+			continue
+		}
+		if s := aws.ToString(m.Status); s == "removing" || strings.HasSuffix(s, "removal") {
+			continue
+		}
+		// RDS reports the name in lower case.
+		if !strings.EqualFold(*desired.ko.Spec.OptionGroupName, *m.OptionGroupName) {
+			latest.ko.Spec.OptionGroupName = m.OptionGroupName
+		}
+		return
+	}
+}
