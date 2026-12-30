@@ -1,0 +1,1 @@
+	setEmptyAuthForIAMAuth(desired, latest, input)

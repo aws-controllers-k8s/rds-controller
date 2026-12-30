@@ -872,6 +872,7 @@ type DBProxyEndpoint struct {
 	DBProxyEndpointName *string      `json:"dbProxyEndpointName,omitempty"`
 	DBProxyName         *string      `json:"dbProxyName,omitempty"`
 	Endpoint            *string      `json:"endpoint,omitempty"`
+	EndpointNetworkType *string      `json:"endpointNetworkType,omitempty"`
 	IsDefault           *bool        `json:"isDefault,omitempty"`
 	VPCID               *string      `json:"vpcID,omitempty"`
 	VPCSecurityGroupIDs []*string    `json:"vpcSecurityGroupIDs,omitempty"`
@@ -912,21 +913,24 @@ type DBProxyTargetGroup struct {
 //
 // This data type is used as a response element in the DescribeDBProxies action.
 type DBProxy_SDK struct {
-	Auth                []*UserAuthConfigInfo `json:"auth,omitempty"`
-	CreatedDate         *metav1.Time          `json:"createdDate,omitempty"`
-	DBProxyARN          *string               `json:"dbProxyARN,omitempty"`
-	DBProxyName         *string               `json:"dbProxyName,omitempty"`
-	DebugLogging        *bool                 `json:"debugLogging,omitempty"`
-	Endpoint            *string               `json:"endpoint,omitempty"`
-	EngineFamily        *string               `json:"engineFamily,omitempty"`
-	IdleClientTimeout   *int64                `json:"idleClientTimeout,omitempty"`
-	RequireTLS          *bool                 `json:"requireTLS,omitempty"`
-	RoleARN             *string               `json:"roleARN,omitempty"`
-	Status              *string               `json:"status,omitempty"`
-	UpdatedDate         *metav1.Time          `json:"updatedDate,omitempty"`
-	VPCID               *string               `json:"vpcID,omitempty"`
-	VPCSecurityGroupIDs []*string             `json:"vpcSecurityGroupIDs,omitempty"`
-	VPCSubnetIDs        []*string             `json:"vpcSubnetIDs,omitempty"`
+	Auth                        []*UserAuthConfigInfo `json:"auth,omitempty"`
+	CreatedDate                 *metav1.Time          `json:"createdDate,omitempty"`
+	DBProxyARN                  *string               `json:"dbProxyARN,omitempty"`
+	DBProxyName                 *string               `json:"dbProxyName,omitempty"`
+	DebugLogging                *bool                 `json:"debugLogging,omitempty"`
+	DefaultAuthScheme           *string               `json:"defaultAuthScheme,omitempty"`
+	Endpoint                    *string               `json:"endpoint,omitempty"`
+	EndpointNetworkType         *string               `json:"endpointNetworkType,omitempty"`
+	EngineFamily                *string               `json:"engineFamily,omitempty"`
+	IdleClientTimeout           *int64                `json:"idleClientTimeout,omitempty"`
+	RequireTLS                  *bool                 `json:"requireTLS,omitempty"`
+	RoleARN                     *string               `json:"roleARN,omitempty"`
+	Status                      *string               `json:"status,omitempty"`
+	TargetConnectionNetworkType *string               `json:"targetConnectionNetworkType,omitempty"`
+	UpdatedDate                 *metav1.Time          `json:"updatedDate,omitempty"`
+	VPCID                       *string               `json:"vpcID,omitempty"`
+	VPCSecurityGroupIDs         []*string             `json:"vpcSecurityGroupIDs,omitempty"`
+	VPCSubnetIDs                []*string             `json:"vpcSubnetIDs,omitempty"`
 }
 
 // The recommendation for your DB instances, DB clusters, and DB parameter groups.

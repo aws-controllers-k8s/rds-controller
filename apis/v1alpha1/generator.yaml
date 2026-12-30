@@ -117,16 +117,6 @@ ignore:
     # spec value, or clear it for a cluster detached from its global cluster.
     # Keep it an input-only field, as before.
     - CreateDBClusterOutput.DBCluster.GlobalClusterIdentifier
-    # DBProxy fields new in aws-sdk-go-v2 v1.41.5. RDS defaults them when they
-    # are omitted, so they need late initialization and a custom comparison
-    # before they can be exposed.
-    - CreateDBProxyInput.DefaultAuthScheme
-    - CreateDBProxyInput.EndpointNetworkType
-    - CreateDBProxyInput.TargetConnectionNetworkType
-    - ModifyDBProxyInput.DefaultAuthScheme
-    - CreateDBProxyOutput.DBProxy.DefaultAuthScheme
-    - CreateDBProxyOutput.DBProxy.EndpointNetworkType
-    - CreateDBProxyOutput.DBProxy.TargetConnectionNetworkType
     - DBInstance.DBSecurityGroups
     # We handle Spec.Tags separately...
     - "DescribeDBInstancesOutput.DBInstances.DBInstance.TagList"
@@ -864,11 +854,29 @@ resources:
           resource: Subnet
           service_name: ec2
           path: Status.SubnetID
-      # The aws-sdk-go-v2 v1.41.5 model makes Auth optional on CreateDBProxy,
-      # because DefaultAuthScheme IAM_AUTH needs none. DefaultAuthScheme is
-      # not exposed yet, so a proxy still needs Auth.
-      Auth:
-        is_required: true
+      # RDS assigns a value to each of these when they are omitted (NONE,
+      # IPV4, IPV4), and they are late-initialized from it. They are left out
+      # of the generated compare; customPreCompare reports a difference only
+      # when the desired value is set, so a DBProxy created before these fields
+      # existed needs no ModifyDBProxy.
+      DefaultAuthScheme:
+        compare:
+          is_ignored: true
+        late_initialize:
+          skip_incomplete_check: {}
+      # ModifyDBProxy cannot change either network type.
+      EndpointNetworkType:
+        is_immutable: true
+        compare:
+          is_ignored: true
+        late_initialize:
+          skip_incomplete_check: {}
+      TargetConnectionNetworkType:
+        is_immutable: true
+        compare:
+          is_ignored: true
+        late_initialize:
+          skip_incomplete_check: {}
     renames:
       operations:
         CreateDBProxy:
@@ -884,12 +892,16 @@ resources:
           input_fields:
             DBProxyName: Name
     hooks:
+      delta_pre_compare:
+        code: customPreCompare(delta, a, b)
       sdk_create_post_set_output:
         template_path: hooks/db_proxy/sdk_create_post_set_output.go.tpl
       sdk_read_many_post_set_output:
         template_path: hooks/db_proxy/sdk_read_many_post_set_output.go.tpl
       sdk_update_pre_build_request:
         template_path: hooks/db_proxy/sdk_update_pre_build_request.go.tpl
+      sdk_update_post_build_request:
+        template_path: hooks/db_proxy/sdk_update_post_build_request.go.tpl
       sdk_update_post_set_output:
         template_path: hooks/db_proxy/sdk_update_post_set_output.go.tpl
       sdk_delete_pre_build_request:

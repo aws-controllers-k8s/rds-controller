@@ -5013,6 +5013,11 @@ func (in *DBProxyEndpoint) DeepCopyInto(out *DBProxyEndpoint) {
 		*out = new(string)
 		**out = **in
 	}
+	if in.EndpointNetworkType != nil {
+		in, out := &in.EndpointNetworkType, &out.EndpointNetworkType
+		*out = new(string)
+		**out = **in
+	}
 	if in.IsDefault != nil {
 		in, out := &in.IsDefault, &out.IsDefault
 		*out = new(bool)
@@ -5108,6 +5113,16 @@ func (in *DBProxySpec) DeepCopyInto(out *DBProxySpec) {
 		*out = new(bool)
 		**out = **in
 	}
+	if in.DefaultAuthScheme != nil {
+		in, out := &in.DefaultAuthScheme, &out.DefaultAuthScheme
+		*out = new(string)
+		**out = **in
+	}
+	if in.EndpointNetworkType != nil {
+		in, out := &in.EndpointNetworkType, &out.EndpointNetworkType
+		*out = new(string)
+		**out = **in
+	}
 	if in.EngineFamily != nil {
 		in, out := &in.EngineFamily, &out.EngineFamily
 		*out = new(string)
@@ -5148,6 +5163,11 @@ func (in *DBProxySpec) DeepCopyInto(out *DBProxySpec) {
 				(*in).DeepCopyInto(*out)
 			}
 		}
+	}
+	if in.TargetConnectionNetworkType != nil {
+		in, out := &in.TargetConnectionNetworkType, &out.TargetConnectionNetworkType
+		*out = new(string)
+		**out = **in
 	}
 	if in.VPCSecurityGroupIDs != nil {
 		in, out := &in.VPCSecurityGroupIDs, &out.VPCSecurityGroupIDs
@@ -5380,8 +5400,18 @@ func (in *DBProxy_SDK) DeepCopyInto(out *DBProxy_SDK) {
 		*out = new(bool)
 		**out = **in
 	}
+	if in.DefaultAuthScheme != nil {
+		in, out := &in.DefaultAuthScheme, &out.DefaultAuthScheme
+		*out = new(string)
+		**out = **in
+	}
 	if in.Endpoint != nil {
 		in, out := &in.Endpoint, &out.Endpoint
+		*out = new(string)
+		**out = **in
+	}
+	if in.EndpointNetworkType != nil {
+		in, out := &in.EndpointNetworkType, &out.EndpointNetworkType
 		*out = new(string)
 		**out = **in
 	}
@@ -5407,6 +5437,11 @@ func (in *DBProxy_SDK) DeepCopyInto(out *DBProxy_SDK) {
 	}
 	if in.Status != nil {
 		in, out := &in.Status, &out.Status
+		*out = new(string)
+		**out = **in
+	}
+	if in.TargetConnectionNetworkType != nil {
+		in, out := &in.TargetConnectionNetworkType, &out.TargetConnectionNetworkType
 		*out = new(string)
 		**out = **in
 	}

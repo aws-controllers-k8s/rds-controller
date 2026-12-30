@@ -82,6 +82,40 @@ def postgres_proxy(sts_client):
     except:
         pass
 
+@pytest.fixture
+def postgres_iam_auth_proxy():
+    db_proxy_id = random_suffix_name("my-test-iam-proxy", 24)
+
+    replacements = REPLACEMENT_VALUES.copy()
+    replacements["DB_PROXY_NAME"] = db_proxy_id
+    replacements["DB_PROXY_ENGINE_FAMILY"] = "POSTGRESQL"
+    replacements["IAM_ROLE_ARN"] = get_bootstrap_resources().RDSProxyRole.arn
+
+    resource_data = load_rds_resource(
+        "db_proxy_iam_auth",
+        additional_replacements=replacements,
+    )
+
+    ref = k8s.CustomResourceReference(
+        CRD_GROUP, CRD_VERSION, RESOURCE_PLURAL,
+        db_proxy_id, namespace="default",
+    )
+
+    k8s.create_custom_resource(ref, resource_data)
+    cr = k8s.wait_resource_consumed_by_controller(ref)
+
+    assert cr is not None
+    assert k8s.get_resource_exists(ref)
+
+    yield (ref, cr)
+
+    try:
+        _, deleted = k8s.delete_custom_resource(ref, 3, 10)
+        assert deleted
+        db_proxy.wait_until_deleted(db_proxy_id)
+    except:
+        pass
+
 @service_marker
 @pytest.mark.canary
 class TestDBProxy:
@@ -118,6 +152,112 @@ class TestDBProxy:
         arn = latest['DBProxyArn']
 
         # now start delete db proxy
+        k8s.delete_custom_resource(ref)
+
+        time.sleep(DELETE_WAIT_AFTER_SECONDS)
+
+        db_proxy.wait_until_deleted(db_proxy_id)
+
+    def test_crud_postgresql_iam_auth_proxy(
+        self,
+        postgres_iam_auth_proxy
+    ):
+        (ref, cr) = postgres_iam_auth_proxy
+        db_proxy_id = cr["spec"]["name"]
+
+        # A proxy with end-to-end IAM authentication needs no auth block.
+        assert "auth" not in cr["spec"]
+
+        db_proxy.wait_until(
+            db_proxy_id,
+            db_proxy.status_matches('available'),
+        )
+
+        time.sleep(CHECK_STATUS_WAIT_SECONDS)
+
+        assert k8s.wait_on_condition(
+            ref,
+            condition.CONDITION_TYPE_RESOURCE_SYNCED,
+            "True",
+            wait_periods=5,
+            period_length=3
+        ), "DB proxy not synced"
+
+        latest = db_proxy.get(db_proxy_id)
+        assert latest["DefaultAuthScheme"] == "IAM_AUTH"
+
+        # The network types RDS defaults are written into the spec with the
+        # other defaults at creation, and the proxy stays synced.
+        cr = k8s.get_resource(ref)
+        assert cr["spec"]["defaultAuthScheme"] == "IAM_AUTH"
+        assert cr["spec"]["endpointNetworkType"] == latest["EndpointNetworkType"]
+        assert cr["spec"]["targetConnectionNetworkType"] == latest["TargetConnectionNetworkType"]
+
+        k8s.delete_custom_resource(ref)
+
+        time.sleep(DELETE_WAIT_AFTER_SECONDS)
+
+        db_proxy.wait_until_deleted(db_proxy_id)
+
+    def test_update_postgresql_proxy_to_iam_auth(
+        self,
+        postgres_proxy
+    ):
+        (ref, cr) = postgres_proxy
+        db_proxy_id = cr["spec"]["name"]
+
+        db_proxy.wait_until(
+            db_proxy_id,
+            db_proxy.status_matches('available'),
+        )
+
+        time.sleep(CHECK_STATUS_WAIT_SECONDS)
+
+        assert k8s.wait_on_condition(
+            ref,
+            condition.CONDITION_TYPE_RESOURCE_SYNCED,
+            "True",
+            wait_periods=5,
+            period_length=3
+        ), "DB proxy not synced"
+
+        # The proxy starts on secret authentication, and the scheme RDS
+        # defaults is written into the spec at creation.
+        latest = db_proxy.get(db_proxy_id)
+        assert latest["DefaultAuthScheme"] == "NONE"
+        assert len(latest["Auth"]) == 1
+        cr = k8s.get_resource(ref)
+        assert cr["spec"]["defaultAuthScheme"] == "NONE"
+
+        # Move to end-to-end IAM authentication and drop the auth block.
+        k8s.patch_custom_resource(
+            ref,
+            {"spec": {"defaultAuthScheme": "IAM_AUTH", "auth": None}},
+        )
+        time.sleep(MODIFY_WAIT_AFTER_SECONDS)
+
+        db_proxy.wait_until(
+            db_proxy_id,
+            db_proxy.status_matches('available'),
+        )
+
+        assert k8s.wait_on_condition(
+            ref,
+            condition.CONDITION_TYPE_RESOURCE_SYNCED,
+            "True",
+            wait_periods=10,
+            period_length=15
+        ), "DB proxy not synced after update"
+
+        # The secret entry is removed in RDS and is not written back into
+        # the spec.
+        latest = db_proxy.get(db_proxy_id)
+        assert latest["DefaultAuthScheme"] == "IAM_AUTH"
+        assert not latest.get("Auth")
+        cr = k8s.get_resource(ref)
+        assert cr["spec"]["defaultAuthScheme"] == "IAM_AUTH"
+        assert not cr["spec"].get("auth")
+
         k8s.delete_custom_resource(ref)
 
         time.sleep(DELETE_WAIT_AFTER_SECONDS)

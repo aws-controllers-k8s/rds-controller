@@ -107,6 +107,47 @@ func proxyDeleting(r *resource) bool {
 	return dbis == string(svcsdktypes.DBProxyStatusDeleting)
 }
 
+// customPreCompare compares DefaultAuthScheme, EndpointNetworkType and
+// TargetConnectionNetworkType, which generator.yaml leaves out of the generated
+// compare. RDS assigns each of them when it is omitted, so a difference counts
+// only when the desired(a) value is set. A DBProxy whose spec does not have
+// them yet, such as one created before they were added, gets no ModifyDBProxy
+// for them.
+func customPreCompare(delta *ackcompare.Delta, a *resource, b *resource) {
+	addIfSetAndDifferent(delta, "Spec.DefaultAuthScheme", a.ko.Spec.DefaultAuthScheme, b.ko.Spec.DefaultAuthScheme)
+	addIfSetAndDifferent(delta, "Spec.EndpointNetworkType", a.ko.Spec.EndpointNetworkType, b.ko.Spec.EndpointNetworkType)
+	addIfSetAndDifferent(delta, "Spec.TargetConnectionNetworkType", a.ko.Spec.TargetConnectionNetworkType, b.ko.Spec.TargetConnectionNetworkType)
+}
+
+func addIfSetAndDifferent(delta *ackcompare.Delta, path string, a *string, b *string) {
+	if a != nil && (b == nil || *a != *b) {
+		delta.Add(path, a, b)
+	}
+}
+
+// setEmptyAuthForIAMAuth makes an unset Spec.Auth remove the auth entries a
+// proxy still has once it uses DefaultAuthScheme IAM_AUTH, which needs none.
+// ModifyDBProxy keeps the existing entries when Auth is omitted, and the
+// controller would then write them back into the spec. An empty Auth list
+// removes them, as `auth: []` in the spec does.
+func setEmptyAuthForIAMAuth(
+	desired *resource,
+	latest *resource,
+	input *svcsdk.ModifyDBProxyInput,
+) {
+	if desired.ko.Spec.Auth != nil || len(latest.ko.Spec.Auth) == 0 {
+		return
+	}
+	scheme := desired.ko.Spec.DefaultAuthScheme
+	if scheme == nil {
+		scheme = latest.ko.Spec.DefaultAuthScheme
+	}
+	if scheme == nil || *scheme != string(svcsdktypes.DefaultAuthSchemeIamAuth) {
+		return
+	}
+	input.Auth = []svcsdktypes.UserAuthConfig{}
+}
+
 // syncTags keeps the resource's tags in sync
 //
 // NOTE(jaypipes): RDS' Tagging APIs differ from other AWS APIs in the
