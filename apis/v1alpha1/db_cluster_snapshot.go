@@ -76,6 +76,9 @@ type DBClusterSnapshotStatus struct {
 	// can be restored.
 	// +kubebuilder:validation:Optional
 	AvailabilityZones []*string `json:"availabilityZones,omitempty"`
+	// The number of days for which automatic DB snapshots are retained.
+	// +kubebuilder:validation:Optional
+	BackupRetentionPeriod *int64 `json:"backupRetentionPeriod,omitempty"`
 	// The time when the DB cluster was created, in Universal Coordinated Time (UTC).
 	// +kubebuilder:validation:Optional
 	ClusterCreateTime *metav1.Time `json:"clusterCreateTime,omitempty"`
@@ -114,6 +117,10 @@ type DBClusterSnapshotStatus struct {
 	// The port that the DB cluster was listening on at the time of the snapshot.
 	// +kubebuilder:validation:Optional
 	Port *int64 `json:"port,omitempty"`
+	// The daily time range during which automated backups are created if automated
+	// backups are enabled, as determined by the BackupRetentionPeriod.
+	// +kubebuilder:validation:Optional
+	PreferredBackupWindow *string `json:"preferredBackupWindow,omitempty"`
 	// The time when the snapshot was taken, in Universal Coordinated Time (UTC).
 	// +kubebuilder:validation:Optional
 	SnapshotCreateTime *metav1.Time `json:"snapshotCreateTime,omitempty"`
@@ -137,6 +144,18 @@ type DBClusterSnapshotStatus struct {
 	// Indicates whether the DB cluster snapshot is encrypted.
 	// +kubebuilder:validation:Optional
 	StorageEncrypted *bool `json:"storageEncrypted,omitempty"`
+	// The type of encryption used to protect data at rest in the DB cluster snapshot.
+	// Possible values:
+	//
+	//    * none - The DB cluster snapshot is not encrypted.
+	//
+	//    * sse-rds - The DB cluster snapshot is encrypted using an Amazon Web Services
+	//    owned KMS key.
+	//
+	//    * sse-kms - The DB cluster snapshot is encrypted using a customer managed
+	//    KMS key or Amazon Web Services managed KMS key.
+	// +kubebuilder:validation:Optional
+	StorageEncryptionType *string `json:"storageEncryptionType,omitempty"`
 	// +kubebuilder:validation:Optional
 	TagList []*Tag `json:"tagList,omitempty"`
 	// The VPC ID associated with the DB cluster snapshot.

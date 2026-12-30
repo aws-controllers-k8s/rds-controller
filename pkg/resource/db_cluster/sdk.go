@@ -379,6 +379,11 @@ func (rm *resourceManager) sdkFind(
 		} else {
 			ko.Status.IAMDatabaseAuthenticationEnabled = nil
 		}
+		if elem.InternetAccessGatewayEnabled != nil {
+			ko.Status.InternetAccessGatewayEnabled = elem.InternetAccessGatewayEnabled
+		} else {
+			ko.Status.InternetAccessGatewayEnabled = nil
+		}
 		if elem.Iops != nil {
 			iopsCopy := int64(*elem.Iops)
 			ko.Spec.IOPS = &iopsCopy
@@ -396,17 +401,17 @@ func (rm *resourceManager) sdkFind(
 			ko.Status.LatestRestorableTime = nil
 		}
 		if elem.MasterUserSecret != nil {
-			f47 := &svcapitypes.MasterUserSecret{}
+			f48 := &svcapitypes.MasterUserSecret{}
 			if elem.MasterUserSecret.KmsKeyId != nil {
-				f47.KMSKeyID = elem.MasterUserSecret.KmsKeyId
+				f48.KMSKeyID = elem.MasterUserSecret.KmsKeyId
 			}
 			if elem.MasterUserSecret.SecretArn != nil {
-				f47.SecretARN = elem.MasterUserSecret.SecretArn
+				f48.SecretARN = elem.MasterUserSecret.SecretArn
 			}
 			if elem.MasterUserSecret.SecretStatus != nil {
-				f47.SecretStatus = elem.MasterUserSecret.SecretStatus
+				f48.SecretStatus = elem.MasterUserSecret.SecretStatus
 			}
-			ko.Status.MasterUserSecret = f47
+			ko.Status.MasterUserSecret = f48
 		} else {
 			ko.Status.MasterUserSecret = nil
 		}
@@ -437,42 +442,42 @@ func (rm *resourceManager) sdkFind(
 			ko.Spec.NetworkType = nil
 		}
 		if elem.PendingModifiedValues != nil {
-			f53 := &svcapitypes.ClusterPendingModifiedValues{}
+			f54 := &svcapitypes.ClusterPendingModifiedValues{}
 			if elem.PendingModifiedValues.AllocatedStorage != nil {
 				allocatedStorageCopy := int64(*elem.PendingModifiedValues.AllocatedStorage)
-				f53.AllocatedStorage = &allocatedStorageCopy
+				f54.AllocatedStorage = &allocatedStorageCopy
 			}
 			if elem.PendingModifiedValues.BackupRetentionPeriod != nil {
 				backupRetentionPeriodCopy := int64(*elem.PendingModifiedValues.BackupRetentionPeriod)
-				f53.BackupRetentionPeriod = &backupRetentionPeriodCopy
+				f54.BackupRetentionPeriod = &backupRetentionPeriodCopy
 			}
 			if elem.PendingModifiedValues.DBClusterIdentifier != nil {
-				f53.DBClusterIdentifier = elem.PendingModifiedValues.DBClusterIdentifier
+				f54.DBClusterIdentifier = elem.PendingModifiedValues.DBClusterIdentifier
 			}
 			if elem.PendingModifiedValues.EngineVersion != nil {
-				f53.EngineVersion = elem.PendingModifiedValues.EngineVersion
+				f54.EngineVersion = elem.PendingModifiedValues.EngineVersion
 			}
 			if elem.PendingModifiedValues.IAMDatabaseAuthenticationEnabled != nil {
-				f53.IAMDatabaseAuthenticationEnabled = elem.PendingModifiedValues.IAMDatabaseAuthenticationEnabled
+				f54.IAMDatabaseAuthenticationEnabled = elem.PendingModifiedValues.IAMDatabaseAuthenticationEnabled
 			}
 			if elem.PendingModifiedValues.Iops != nil {
 				iopsCopy := int64(*elem.PendingModifiedValues.Iops)
-				f53.IOPS = &iopsCopy
+				f54.IOPS = &iopsCopy
 			}
 			if elem.PendingModifiedValues.MasterUserPassword != nil {
-				f53.MasterUserPassword = elem.PendingModifiedValues.MasterUserPassword
+				f54.MasterUserPassword = elem.PendingModifiedValues.MasterUserPassword
 			}
 			if elem.PendingModifiedValues.PendingCloudwatchLogsExports != nil {
-				f53f7 := &svcapitypes.PendingCloudwatchLogsExports{}
+				f54f7 := &svcapitypes.PendingCloudwatchLogsExports{}
 				if elem.PendingModifiedValues.PendingCloudwatchLogsExports.LogTypesToDisable != nil {
-					f53f7.LogTypesToDisable = aws.StringSlice(elem.PendingModifiedValues.PendingCloudwatchLogsExports.LogTypesToDisable)
+					f54f7.LogTypesToDisable = aws.StringSlice(elem.PendingModifiedValues.PendingCloudwatchLogsExports.LogTypesToDisable)
 				}
 				if elem.PendingModifiedValues.PendingCloudwatchLogsExports.LogTypesToEnable != nil {
-					f53f7.LogTypesToEnable = aws.StringSlice(elem.PendingModifiedValues.PendingCloudwatchLogsExports.LogTypesToEnable)
+					f54f7.LogTypesToEnable = aws.StringSlice(elem.PendingModifiedValues.PendingCloudwatchLogsExports.LogTypesToEnable)
 				}
-				f53.PendingCloudwatchLogsExports = f53f7
+				f54.PendingCloudwatchLogsExports = f54f7
 			}
-			ko.Status.PendingModifiedValues = f53
+			ko.Status.PendingModifiedValues = f54
 		} else {
 			ko.Status.PendingModifiedValues = nil
 		}
@@ -533,19 +538,24 @@ func (rm *resourceManager) sdkFind(
 		} else {
 			ko.Spec.ReplicationSourceIdentifier = nil
 		}
+		if elem.ServerlessV2PlatformVersion != nil {
+			ko.Status.ServerlessV2PlatformVersion = elem.ServerlessV2PlatformVersion
+		} else {
+			ko.Status.ServerlessV2PlatformVersion = nil
+		}
 		if elem.ServerlessV2ScalingConfiguration != nil {
-			f66 := &svcapitypes.ServerlessV2ScalingConfiguration{}
+			f68 := &svcapitypes.ServerlessV2ScalingConfiguration{}
 			if elem.ServerlessV2ScalingConfiguration.MaxCapacity != nil {
-				f66.MaxCapacity = elem.ServerlessV2ScalingConfiguration.MaxCapacity
+				f68.MaxCapacity = elem.ServerlessV2ScalingConfiguration.MaxCapacity
 			}
 			if elem.ServerlessV2ScalingConfiguration.MinCapacity != nil {
-				f66.MinCapacity = elem.ServerlessV2ScalingConfiguration.MinCapacity
+				f68.MinCapacity = elem.ServerlessV2ScalingConfiguration.MinCapacity
 			}
 			if elem.ServerlessV2ScalingConfiguration.SecondsUntilAutoPause != nil {
 				secondsUntilAutoPauseCopy := int64(*elem.ServerlessV2ScalingConfiguration.SecondsUntilAutoPause)
-				f66.SecondsUntilAutoPause = &secondsUntilAutoPauseCopy
+				f68.SecondsUntilAutoPause = &secondsUntilAutoPauseCopy
 			}
-			ko.Spec.ServerlessV2ScalingConfiguration = f66
+			ko.Spec.ServerlessV2ScalingConfiguration = f68
 		} else {
 			ko.Spec.ServerlessV2ScalingConfiguration = nil
 		}
@@ -559,40 +569,55 @@ func (rm *resourceManager) sdkFind(
 		} else {
 			ko.Spec.StorageEncrypted = nil
 		}
+		if elem.StorageEncryptionType != "" {
+			ko.Status.StorageEncryptionType = aws.String(string(elem.StorageEncryptionType))
+		} else {
+			ko.Status.StorageEncryptionType = nil
+		}
 		if elem.StorageType != nil {
 			ko.Spec.StorageType = elem.StorageType
 		} else {
 			ko.Spec.StorageType = nil
 		}
 		if elem.TagList != nil {
-			f70 := []*svcapitypes.Tag{}
-			for _, f70iter := range elem.TagList {
-				f70elem := &svcapitypes.Tag{}
-				if f70iter.Key != nil {
-					f70elem.Key = f70iter.Key
+			f73 := []*svcapitypes.Tag{}
+			for _, f73iter := range elem.TagList {
+				f73elem := &svcapitypes.Tag{}
+				if f73iter.Key != nil {
+					f73elem.Key = f73iter.Key
 				}
-				if f70iter.Value != nil {
-					f70elem.Value = f70iter.Value
+				if f73iter.Value != nil {
+					f73elem.Value = f73iter.Value
 				}
-				f70 = append(f70, f70elem)
+				f73 = append(f73, f73elem)
 			}
-			ko.Status.TagList = f70
+			ko.Status.TagList = f73
 		} else {
 			ko.Status.TagList = nil
 		}
+		if elem.UpgradeRolloutOrder != "" {
+			ko.Status.UpgradeRolloutOrder = aws.String(string(elem.UpgradeRolloutOrder))
+		} else {
+			ko.Status.UpgradeRolloutOrder = nil
+		}
+		if elem.VPCNetworkingEnabled != nil {
+			ko.Status.VPCNetworkingEnabled = elem.VPCNetworkingEnabled
+		} else {
+			ko.Status.VPCNetworkingEnabled = nil
+		}
 		if elem.VpcSecurityGroups != nil {
-			f71 := []*svcapitypes.VPCSecurityGroupMembership{}
-			for _, f71iter := range elem.VpcSecurityGroups {
-				f71elem := &svcapitypes.VPCSecurityGroupMembership{}
-				if f71iter.Status != nil {
-					f71elem.Status = f71iter.Status
+			f76 := []*svcapitypes.VPCSecurityGroupMembership{}
+			for _, f76iter := range elem.VpcSecurityGroups {
+				f76elem := &svcapitypes.VPCSecurityGroupMembership{}
+				if f76iter.Status != nil {
+					f76elem.Status = f76iter.Status
 				}
-				if f71iter.VpcSecurityGroupId != nil {
-					f71elem.VPCSecurityGroupID = f71iter.VpcSecurityGroupId
+				if f76iter.VpcSecurityGroupId != nil {
+					f76elem.VPCSecurityGroupID = f76iter.VpcSecurityGroupId
 				}
-				f71 = append(f71, f71elem)
+				f76 = append(f76, f76elem)
 			}
-			ko.Status.VPCSecurityGroups = f71
+			ko.Status.VPCSecurityGroups = f76
 		} else {
 			ko.Status.VPCSecurityGroups = nil
 		}
@@ -997,6 +1022,11 @@ func (rm *resourceManager) sdkCreate(
 	} else {
 		ko.Status.IAMDatabaseAuthenticationEnabled = nil
 	}
+	if resp.DBCluster.InternetAccessGatewayEnabled != nil {
+		ko.Status.InternetAccessGatewayEnabled = resp.DBCluster.InternetAccessGatewayEnabled
+	} else {
+		ko.Status.InternetAccessGatewayEnabled = nil
+	}
 	if resp.DBCluster.Iops != nil {
 		iopsCopy := int64(*resp.DBCluster.Iops)
 		ko.Spec.IOPS = &iopsCopy
@@ -1014,17 +1044,17 @@ func (rm *resourceManager) sdkCreate(
 		ko.Status.LatestRestorableTime = nil
 	}
 	if resp.DBCluster.MasterUserSecret != nil {
-		f47 := &svcapitypes.MasterUserSecret{}
+		f48 := &svcapitypes.MasterUserSecret{}
 		if resp.DBCluster.MasterUserSecret.KmsKeyId != nil {
-			f47.KMSKeyID = resp.DBCluster.MasterUserSecret.KmsKeyId
+			f48.KMSKeyID = resp.DBCluster.MasterUserSecret.KmsKeyId
 		}
 		if resp.DBCluster.MasterUserSecret.SecretArn != nil {
-			f47.SecretARN = resp.DBCluster.MasterUserSecret.SecretArn
+			f48.SecretARN = resp.DBCluster.MasterUserSecret.SecretArn
 		}
 		if resp.DBCluster.MasterUserSecret.SecretStatus != nil {
-			f47.SecretStatus = resp.DBCluster.MasterUserSecret.SecretStatus
+			f48.SecretStatus = resp.DBCluster.MasterUserSecret.SecretStatus
 		}
-		ko.Status.MasterUserSecret = f47
+		ko.Status.MasterUserSecret = f48
 	} else {
 		ko.Status.MasterUserSecret = nil
 	}
@@ -1055,42 +1085,42 @@ func (rm *resourceManager) sdkCreate(
 		ko.Spec.NetworkType = nil
 	}
 	if resp.DBCluster.PendingModifiedValues != nil {
-		f53 := &svcapitypes.ClusterPendingModifiedValues{}
+		f54 := &svcapitypes.ClusterPendingModifiedValues{}
 		if resp.DBCluster.PendingModifiedValues.AllocatedStorage != nil {
 			allocatedStorageCopy := int64(*resp.DBCluster.PendingModifiedValues.AllocatedStorage)
-			f53.AllocatedStorage = &allocatedStorageCopy
+			f54.AllocatedStorage = &allocatedStorageCopy
 		}
 		if resp.DBCluster.PendingModifiedValues.BackupRetentionPeriod != nil {
 			backupRetentionPeriodCopy := int64(*resp.DBCluster.PendingModifiedValues.BackupRetentionPeriod)
-			f53.BackupRetentionPeriod = &backupRetentionPeriodCopy
+			f54.BackupRetentionPeriod = &backupRetentionPeriodCopy
 		}
 		if resp.DBCluster.PendingModifiedValues.DBClusterIdentifier != nil {
-			f53.DBClusterIdentifier = resp.DBCluster.PendingModifiedValues.DBClusterIdentifier
+			f54.DBClusterIdentifier = resp.DBCluster.PendingModifiedValues.DBClusterIdentifier
 		}
 		if resp.DBCluster.PendingModifiedValues.EngineVersion != nil {
-			f53.EngineVersion = resp.DBCluster.PendingModifiedValues.EngineVersion
+			f54.EngineVersion = resp.DBCluster.PendingModifiedValues.EngineVersion
 		}
 		if resp.DBCluster.PendingModifiedValues.IAMDatabaseAuthenticationEnabled != nil {
-			f53.IAMDatabaseAuthenticationEnabled = resp.DBCluster.PendingModifiedValues.IAMDatabaseAuthenticationEnabled
+			f54.IAMDatabaseAuthenticationEnabled = resp.DBCluster.PendingModifiedValues.IAMDatabaseAuthenticationEnabled
 		}
 		if resp.DBCluster.PendingModifiedValues.Iops != nil {
 			iopsCopy := int64(*resp.DBCluster.PendingModifiedValues.Iops)
-			f53.IOPS = &iopsCopy
+			f54.IOPS = &iopsCopy
 		}
 		if resp.DBCluster.PendingModifiedValues.MasterUserPassword != nil {
-			f53.MasterUserPassword = resp.DBCluster.PendingModifiedValues.MasterUserPassword
+			f54.MasterUserPassword = resp.DBCluster.PendingModifiedValues.MasterUserPassword
 		}
 		if resp.DBCluster.PendingModifiedValues.PendingCloudwatchLogsExports != nil {
-			f53f7 := &svcapitypes.PendingCloudwatchLogsExports{}
+			f54f7 := &svcapitypes.PendingCloudwatchLogsExports{}
 			if resp.DBCluster.PendingModifiedValues.PendingCloudwatchLogsExports.LogTypesToDisable != nil {
-				f53f7.LogTypesToDisable = aws.StringSlice(resp.DBCluster.PendingModifiedValues.PendingCloudwatchLogsExports.LogTypesToDisable)
+				f54f7.LogTypesToDisable = aws.StringSlice(resp.DBCluster.PendingModifiedValues.PendingCloudwatchLogsExports.LogTypesToDisable)
 			}
 			if resp.DBCluster.PendingModifiedValues.PendingCloudwatchLogsExports.LogTypesToEnable != nil {
-				f53f7.LogTypesToEnable = aws.StringSlice(resp.DBCluster.PendingModifiedValues.PendingCloudwatchLogsExports.LogTypesToEnable)
+				f54f7.LogTypesToEnable = aws.StringSlice(resp.DBCluster.PendingModifiedValues.PendingCloudwatchLogsExports.LogTypesToEnable)
 			}
-			f53.PendingCloudwatchLogsExports = f53f7
+			f54.PendingCloudwatchLogsExports = f54f7
 		}
-		ko.Status.PendingModifiedValues = f53
+		ko.Status.PendingModifiedValues = f54
 	} else {
 		ko.Status.PendingModifiedValues = nil
 	}
@@ -1152,46 +1182,51 @@ func (rm *resourceManager) sdkCreate(
 		ko.Spec.ReplicationSourceIdentifier = nil
 	}
 	if resp.DBCluster.ScalingConfigurationInfo != nil {
-		f65 := &svcapitypes.ScalingConfiguration{}
+		f66 := &svcapitypes.ScalingConfiguration{}
 		if resp.DBCluster.ScalingConfigurationInfo.AutoPause != nil {
-			f65.AutoPause = resp.DBCluster.ScalingConfigurationInfo.AutoPause
+			f66.AutoPause = resp.DBCluster.ScalingConfigurationInfo.AutoPause
 		}
 		if resp.DBCluster.ScalingConfigurationInfo.MaxCapacity != nil {
 			maxCapacityCopy := int64(*resp.DBCluster.ScalingConfigurationInfo.MaxCapacity)
-			f65.MaxCapacity = &maxCapacityCopy
+			f66.MaxCapacity = &maxCapacityCopy
 		}
 		if resp.DBCluster.ScalingConfigurationInfo.MinCapacity != nil {
 			minCapacityCopy := int64(*resp.DBCluster.ScalingConfigurationInfo.MinCapacity)
-			f65.MinCapacity = &minCapacityCopy
+			f66.MinCapacity = &minCapacityCopy
 		}
 		if resp.DBCluster.ScalingConfigurationInfo.SecondsBeforeTimeout != nil {
 			secondsBeforeTimeoutCopy := int64(*resp.DBCluster.ScalingConfigurationInfo.SecondsBeforeTimeout)
-			f65.SecondsBeforeTimeout = &secondsBeforeTimeoutCopy
+			f66.SecondsBeforeTimeout = &secondsBeforeTimeoutCopy
 		}
 		if resp.DBCluster.ScalingConfigurationInfo.SecondsUntilAutoPause != nil {
 			secondsUntilAutoPauseCopy := int64(*resp.DBCluster.ScalingConfigurationInfo.SecondsUntilAutoPause)
-			f65.SecondsUntilAutoPause = &secondsUntilAutoPauseCopy
+			f66.SecondsUntilAutoPause = &secondsUntilAutoPauseCopy
 		}
 		if resp.DBCluster.ScalingConfigurationInfo.TimeoutAction != nil {
-			f65.TimeoutAction = resp.DBCluster.ScalingConfigurationInfo.TimeoutAction
+			f66.TimeoutAction = resp.DBCluster.ScalingConfigurationInfo.TimeoutAction
 		}
-		ko.Spec.ScalingConfiguration = f65
+		ko.Spec.ScalingConfiguration = f66
 	} else {
 		ko.Spec.ScalingConfiguration = nil
 	}
+	if resp.DBCluster.ServerlessV2PlatformVersion != nil {
+		ko.Status.ServerlessV2PlatformVersion = resp.DBCluster.ServerlessV2PlatformVersion
+	} else {
+		ko.Status.ServerlessV2PlatformVersion = nil
+	}
 	if resp.DBCluster.ServerlessV2ScalingConfiguration != nil {
-		f66 := &svcapitypes.ServerlessV2ScalingConfiguration{}
+		f68 := &svcapitypes.ServerlessV2ScalingConfiguration{}
 		if resp.DBCluster.ServerlessV2ScalingConfiguration.MaxCapacity != nil {
-			f66.MaxCapacity = resp.DBCluster.ServerlessV2ScalingConfiguration.MaxCapacity
+			f68.MaxCapacity = resp.DBCluster.ServerlessV2ScalingConfiguration.MaxCapacity
 		}
 		if resp.DBCluster.ServerlessV2ScalingConfiguration.MinCapacity != nil {
-			f66.MinCapacity = resp.DBCluster.ServerlessV2ScalingConfiguration.MinCapacity
+			f68.MinCapacity = resp.DBCluster.ServerlessV2ScalingConfiguration.MinCapacity
 		}
 		if resp.DBCluster.ServerlessV2ScalingConfiguration.SecondsUntilAutoPause != nil {
 			secondsUntilAutoPauseCopy := int64(*resp.DBCluster.ServerlessV2ScalingConfiguration.SecondsUntilAutoPause)
-			f66.SecondsUntilAutoPause = &secondsUntilAutoPauseCopy
+			f68.SecondsUntilAutoPause = &secondsUntilAutoPauseCopy
 		}
-		ko.Spec.ServerlessV2ScalingConfiguration = f66
+		ko.Spec.ServerlessV2ScalingConfiguration = f68
 	} else {
 		ko.Spec.ServerlessV2ScalingConfiguration = nil
 	}
@@ -1205,40 +1240,55 @@ func (rm *resourceManager) sdkCreate(
 	} else {
 		ko.Spec.StorageEncrypted = nil
 	}
+	if resp.DBCluster.StorageEncryptionType != "" {
+		ko.Status.StorageEncryptionType = aws.String(string(resp.DBCluster.StorageEncryptionType))
+	} else {
+		ko.Status.StorageEncryptionType = nil
+	}
 	if resp.DBCluster.StorageType != nil {
 		ko.Spec.StorageType = resp.DBCluster.StorageType
 	} else {
 		ko.Spec.StorageType = nil
 	}
 	if resp.DBCluster.TagList != nil {
-		f70 := []*svcapitypes.Tag{}
-		for _, f70iter := range resp.DBCluster.TagList {
-			f70elem := &svcapitypes.Tag{}
-			if f70iter.Key != nil {
-				f70elem.Key = f70iter.Key
+		f73 := []*svcapitypes.Tag{}
+		for _, f73iter := range resp.DBCluster.TagList {
+			f73elem := &svcapitypes.Tag{}
+			if f73iter.Key != nil {
+				f73elem.Key = f73iter.Key
 			}
-			if f70iter.Value != nil {
-				f70elem.Value = f70iter.Value
+			if f73iter.Value != nil {
+				f73elem.Value = f73iter.Value
 			}
-			f70 = append(f70, f70elem)
+			f73 = append(f73, f73elem)
 		}
-		ko.Status.TagList = f70
+		ko.Status.TagList = f73
 	} else {
 		ko.Status.TagList = nil
 	}
+	if resp.DBCluster.UpgradeRolloutOrder != "" {
+		ko.Status.UpgradeRolloutOrder = aws.String(string(resp.DBCluster.UpgradeRolloutOrder))
+	} else {
+		ko.Status.UpgradeRolloutOrder = nil
+	}
+	if resp.DBCluster.VPCNetworkingEnabled != nil {
+		ko.Status.VPCNetworkingEnabled = resp.DBCluster.VPCNetworkingEnabled
+	} else {
+		ko.Status.VPCNetworkingEnabled = nil
+	}
 	if resp.DBCluster.VpcSecurityGroups != nil {
-		f71 := []*svcapitypes.VPCSecurityGroupMembership{}
-		for _, f71iter := range resp.DBCluster.VpcSecurityGroups {
-			f71elem := &svcapitypes.VPCSecurityGroupMembership{}
-			if f71iter.Status != nil {
-				f71elem.Status = f71iter.Status
+		f76 := []*svcapitypes.VPCSecurityGroupMembership{}
+		for _, f76iter := range resp.DBCluster.VpcSecurityGroups {
+			f76elem := &svcapitypes.VPCSecurityGroupMembership{}
+			if f76iter.Status != nil {
+				f76elem.Status = f76iter.Status
 			}
-			if f71iter.VpcSecurityGroupId != nil {
-				f71elem.VPCSecurityGroupID = f71iter.VpcSecurityGroupId
+			if f76iter.VpcSecurityGroupId != nil {
+				f76elem.VPCSecurityGroupID = f76iter.VpcSecurityGroupId
 			}
-			f71 = append(f71, f71elem)
+			f76 = append(f76, f76elem)
 		}
-		ko.Status.VPCSecurityGroups = f71
+		ko.Status.VPCSecurityGroups = f76
 	} else {
 		ko.Status.VPCSecurityGroups = nil
 	}
@@ -1536,6 +1586,9 @@ func (rm *resourceManager) newCreateRequestPayload(
 	}
 	if r.ko.Spec.VPCSecurityGroupIDs != nil {
 		res.VpcSecurityGroupIds = aws.ToStringSlice(r.ko.Spec.VPCSecurityGroupIDs)
+	}
+	if r.ko.Spec.WithExpressConfiguration != nil {
+		res.WithExpressConfiguration = r.ko.Spec.WithExpressConfiguration
 	}
 
 	return res, nil
@@ -1914,6 +1967,11 @@ func (rm *resourceManager) sdkUpdate(
 	} else {
 		ko.Status.IAMDatabaseAuthenticationEnabled = nil
 	}
+	if resp.DBCluster.InternetAccessGatewayEnabled != nil {
+		ko.Status.InternetAccessGatewayEnabled = resp.DBCluster.InternetAccessGatewayEnabled
+	} else {
+		ko.Status.InternetAccessGatewayEnabled = nil
+	}
 	if resp.DBCluster.Iops != nil {
 		iopsCopy := int64(*resp.DBCluster.Iops)
 		ko.Spec.IOPS = &iopsCopy
@@ -1931,17 +1989,17 @@ func (rm *resourceManager) sdkUpdate(
 		ko.Status.LatestRestorableTime = nil
 	}
 	if resp.DBCluster.MasterUserSecret != nil {
-		f47 := &svcapitypes.MasterUserSecret{}
+		f48 := &svcapitypes.MasterUserSecret{}
 		if resp.DBCluster.MasterUserSecret.KmsKeyId != nil {
-			f47.KMSKeyID = resp.DBCluster.MasterUserSecret.KmsKeyId
+			f48.KMSKeyID = resp.DBCluster.MasterUserSecret.KmsKeyId
 		}
 		if resp.DBCluster.MasterUserSecret.SecretArn != nil {
-			f47.SecretARN = resp.DBCluster.MasterUserSecret.SecretArn
+			f48.SecretARN = resp.DBCluster.MasterUserSecret.SecretArn
 		}
 		if resp.DBCluster.MasterUserSecret.SecretStatus != nil {
-			f47.SecretStatus = resp.DBCluster.MasterUserSecret.SecretStatus
+			f48.SecretStatus = resp.DBCluster.MasterUserSecret.SecretStatus
 		}
-		ko.Status.MasterUserSecret = f47
+		ko.Status.MasterUserSecret = f48
 	} else {
 		ko.Status.MasterUserSecret = nil
 	}
@@ -1972,42 +2030,42 @@ func (rm *resourceManager) sdkUpdate(
 		ko.Spec.NetworkType = nil
 	}
 	if resp.DBCluster.PendingModifiedValues != nil {
-		f53 := &svcapitypes.ClusterPendingModifiedValues{}
+		f54 := &svcapitypes.ClusterPendingModifiedValues{}
 		if resp.DBCluster.PendingModifiedValues.AllocatedStorage != nil {
 			allocatedStorageCopy := int64(*resp.DBCluster.PendingModifiedValues.AllocatedStorage)
-			f53.AllocatedStorage = &allocatedStorageCopy
+			f54.AllocatedStorage = &allocatedStorageCopy
 		}
 		if resp.DBCluster.PendingModifiedValues.BackupRetentionPeriod != nil {
 			backupRetentionPeriodCopy := int64(*resp.DBCluster.PendingModifiedValues.BackupRetentionPeriod)
-			f53.BackupRetentionPeriod = &backupRetentionPeriodCopy
+			f54.BackupRetentionPeriod = &backupRetentionPeriodCopy
 		}
 		if resp.DBCluster.PendingModifiedValues.DBClusterIdentifier != nil {
-			f53.DBClusterIdentifier = resp.DBCluster.PendingModifiedValues.DBClusterIdentifier
+			f54.DBClusterIdentifier = resp.DBCluster.PendingModifiedValues.DBClusterIdentifier
 		}
 		if resp.DBCluster.PendingModifiedValues.EngineVersion != nil {
-			f53.EngineVersion = resp.DBCluster.PendingModifiedValues.EngineVersion
+			f54.EngineVersion = resp.DBCluster.PendingModifiedValues.EngineVersion
 		}
 		if resp.DBCluster.PendingModifiedValues.IAMDatabaseAuthenticationEnabled != nil {
-			f53.IAMDatabaseAuthenticationEnabled = resp.DBCluster.PendingModifiedValues.IAMDatabaseAuthenticationEnabled
+			f54.IAMDatabaseAuthenticationEnabled = resp.DBCluster.PendingModifiedValues.IAMDatabaseAuthenticationEnabled
 		}
 		if resp.DBCluster.PendingModifiedValues.Iops != nil {
 			iopsCopy := int64(*resp.DBCluster.PendingModifiedValues.Iops)
-			f53.IOPS = &iopsCopy
+			f54.IOPS = &iopsCopy
 		}
 		if resp.DBCluster.PendingModifiedValues.MasterUserPassword != nil {
-			f53.MasterUserPassword = resp.DBCluster.PendingModifiedValues.MasterUserPassword
+			f54.MasterUserPassword = resp.DBCluster.PendingModifiedValues.MasterUserPassword
 		}
 		if resp.DBCluster.PendingModifiedValues.PendingCloudwatchLogsExports != nil {
-			f53f7 := &svcapitypes.PendingCloudwatchLogsExports{}
+			f54f7 := &svcapitypes.PendingCloudwatchLogsExports{}
 			if resp.DBCluster.PendingModifiedValues.PendingCloudwatchLogsExports.LogTypesToDisable != nil {
-				f53f7.LogTypesToDisable = aws.StringSlice(resp.DBCluster.PendingModifiedValues.PendingCloudwatchLogsExports.LogTypesToDisable)
+				f54f7.LogTypesToDisable = aws.StringSlice(resp.DBCluster.PendingModifiedValues.PendingCloudwatchLogsExports.LogTypesToDisable)
 			}
 			if resp.DBCluster.PendingModifiedValues.PendingCloudwatchLogsExports.LogTypesToEnable != nil {
-				f53f7.LogTypesToEnable = aws.StringSlice(resp.DBCluster.PendingModifiedValues.PendingCloudwatchLogsExports.LogTypesToEnable)
+				f54f7.LogTypesToEnable = aws.StringSlice(resp.DBCluster.PendingModifiedValues.PendingCloudwatchLogsExports.LogTypesToEnable)
 			}
-			f53.PendingCloudwatchLogsExports = f53f7
+			f54.PendingCloudwatchLogsExports = f54f7
 		}
-		ko.Status.PendingModifiedValues = f53
+		ko.Status.PendingModifiedValues = f54
 	} else {
 		ko.Status.PendingModifiedValues = nil
 	}
@@ -2069,46 +2127,51 @@ func (rm *resourceManager) sdkUpdate(
 		ko.Spec.ReplicationSourceIdentifier = nil
 	}
 	if resp.DBCluster.ScalingConfigurationInfo != nil {
-		f65 := &svcapitypes.ScalingConfiguration{}
+		f66 := &svcapitypes.ScalingConfiguration{}
 		if resp.DBCluster.ScalingConfigurationInfo.AutoPause != nil {
-			f65.AutoPause = resp.DBCluster.ScalingConfigurationInfo.AutoPause
+			f66.AutoPause = resp.DBCluster.ScalingConfigurationInfo.AutoPause
 		}
 		if resp.DBCluster.ScalingConfigurationInfo.MaxCapacity != nil {
 			maxCapacityCopy := int64(*resp.DBCluster.ScalingConfigurationInfo.MaxCapacity)
-			f65.MaxCapacity = &maxCapacityCopy
+			f66.MaxCapacity = &maxCapacityCopy
 		}
 		if resp.DBCluster.ScalingConfigurationInfo.MinCapacity != nil {
 			minCapacityCopy := int64(*resp.DBCluster.ScalingConfigurationInfo.MinCapacity)
-			f65.MinCapacity = &minCapacityCopy
+			f66.MinCapacity = &minCapacityCopy
 		}
 		if resp.DBCluster.ScalingConfigurationInfo.SecondsBeforeTimeout != nil {
 			secondsBeforeTimeoutCopy := int64(*resp.DBCluster.ScalingConfigurationInfo.SecondsBeforeTimeout)
-			f65.SecondsBeforeTimeout = &secondsBeforeTimeoutCopy
+			f66.SecondsBeforeTimeout = &secondsBeforeTimeoutCopy
 		}
 		if resp.DBCluster.ScalingConfigurationInfo.SecondsUntilAutoPause != nil {
 			secondsUntilAutoPauseCopy := int64(*resp.DBCluster.ScalingConfigurationInfo.SecondsUntilAutoPause)
-			f65.SecondsUntilAutoPause = &secondsUntilAutoPauseCopy
+			f66.SecondsUntilAutoPause = &secondsUntilAutoPauseCopy
 		}
 		if resp.DBCluster.ScalingConfigurationInfo.TimeoutAction != nil {
-			f65.TimeoutAction = resp.DBCluster.ScalingConfigurationInfo.TimeoutAction
+			f66.TimeoutAction = resp.DBCluster.ScalingConfigurationInfo.TimeoutAction
 		}
-		ko.Spec.ScalingConfiguration = f65
+		ko.Spec.ScalingConfiguration = f66
 	} else {
 		ko.Spec.ScalingConfiguration = nil
 	}
+	if resp.DBCluster.ServerlessV2PlatformVersion != nil {
+		ko.Status.ServerlessV2PlatformVersion = resp.DBCluster.ServerlessV2PlatformVersion
+	} else {
+		ko.Status.ServerlessV2PlatformVersion = nil
+	}
 	if resp.DBCluster.ServerlessV2ScalingConfiguration != nil {
-		f66 := &svcapitypes.ServerlessV2ScalingConfiguration{}
+		f68 := &svcapitypes.ServerlessV2ScalingConfiguration{}
 		if resp.DBCluster.ServerlessV2ScalingConfiguration.MaxCapacity != nil {
-			f66.MaxCapacity = resp.DBCluster.ServerlessV2ScalingConfiguration.MaxCapacity
+			f68.MaxCapacity = resp.DBCluster.ServerlessV2ScalingConfiguration.MaxCapacity
 		}
 		if resp.DBCluster.ServerlessV2ScalingConfiguration.MinCapacity != nil {
-			f66.MinCapacity = resp.DBCluster.ServerlessV2ScalingConfiguration.MinCapacity
+			f68.MinCapacity = resp.DBCluster.ServerlessV2ScalingConfiguration.MinCapacity
 		}
 		if resp.DBCluster.ServerlessV2ScalingConfiguration.SecondsUntilAutoPause != nil {
 			secondsUntilAutoPauseCopy := int64(*resp.DBCluster.ServerlessV2ScalingConfiguration.SecondsUntilAutoPause)
-			f66.SecondsUntilAutoPause = &secondsUntilAutoPauseCopy
+			f68.SecondsUntilAutoPause = &secondsUntilAutoPauseCopy
 		}
-		ko.Spec.ServerlessV2ScalingConfiguration = f66
+		ko.Spec.ServerlessV2ScalingConfiguration = f68
 	} else {
 		ko.Spec.ServerlessV2ScalingConfiguration = nil
 	}
@@ -2122,40 +2185,55 @@ func (rm *resourceManager) sdkUpdate(
 	} else {
 		ko.Spec.StorageEncrypted = nil
 	}
+	if resp.DBCluster.StorageEncryptionType != "" {
+		ko.Status.StorageEncryptionType = aws.String(string(resp.DBCluster.StorageEncryptionType))
+	} else {
+		ko.Status.StorageEncryptionType = nil
+	}
 	if resp.DBCluster.StorageType != nil {
 		ko.Spec.StorageType = resp.DBCluster.StorageType
 	} else {
 		ko.Spec.StorageType = nil
 	}
 	if resp.DBCluster.TagList != nil {
-		f70 := []*svcapitypes.Tag{}
-		for _, f70iter := range resp.DBCluster.TagList {
-			f70elem := &svcapitypes.Tag{}
-			if f70iter.Key != nil {
-				f70elem.Key = f70iter.Key
+		f73 := []*svcapitypes.Tag{}
+		for _, f73iter := range resp.DBCluster.TagList {
+			f73elem := &svcapitypes.Tag{}
+			if f73iter.Key != nil {
+				f73elem.Key = f73iter.Key
 			}
-			if f70iter.Value != nil {
-				f70elem.Value = f70iter.Value
+			if f73iter.Value != nil {
+				f73elem.Value = f73iter.Value
 			}
-			f70 = append(f70, f70elem)
+			f73 = append(f73, f73elem)
 		}
-		ko.Status.TagList = f70
+		ko.Status.TagList = f73
 	} else {
 		ko.Status.TagList = nil
 	}
+	if resp.DBCluster.UpgradeRolloutOrder != "" {
+		ko.Status.UpgradeRolloutOrder = aws.String(string(resp.DBCluster.UpgradeRolloutOrder))
+	} else {
+		ko.Status.UpgradeRolloutOrder = nil
+	}
+	if resp.DBCluster.VPCNetworkingEnabled != nil {
+		ko.Status.VPCNetworkingEnabled = resp.DBCluster.VPCNetworkingEnabled
+	} else {
+		ko.Status.VPCNetworkingEnabled = nil
+	}
 	if resp.DBCluster.VpcSecurityGroups != nil {
-		f71 := []*svcapitypes.VPCSecurityGroupMembership{}
-		for _, f71iter := range resp.DBCluster.VpcSecurityGroups {
-			f71elem := &svcapitypes.VPCSecurityGroupMembership{}
-			if f71iter.Status != nil {
-				f71elem.Status = f71iter.Status
+		f76 := []*svcapitypes.VPCSecurityGroupMembership{}
+		for _, f76iter := range resp.DBCluster.VpcSecurityGroups {
+			f76elem := &svcapitypes.VPCSecurityGroupMembership{}
+			if f76iter.Status != nil {
+				f76elem.Status = f76iter.Status
 			}
-			if f71iter.VpcSecurityGroupId != nil {
-				f71elem.VPCSecurityGroupID = f71iter.VpcSecurityGroupId
+			if f76iter.VpcSecurityGroupId != nil {
+				f76elem.VPCSecurityGroupID = f76iter.VpcSecurityGroupId
 			}
-			f71 = append(f71, f71elem)
+			f76 = append(f76, f76elem)
 		}
-		ko.Status.VPCSecurityGroups = f71
+		ko.Status.VPCSecurityGroups = f76
 	} else {
 		ko.Status.VPCSecurityGroups = nil
 	}
@@ -2600,6 +2678,14 @@ func (rm *resourceManager) newRestoreDBClusterFromSnapshotInput(
 	if r.ko.Spec.BacktrackWindow != nil {
 		res.BacktrackWindow = r.ko.Spec.BacktrackWindow
 	}
+	if r.ko.Spec.BackupRetentionPeriod != nil {
+		backupRetentionPeriodCopy0 := *r.ko.Spec.BackupRetentionPeriod
+		if backupRetentionPeriodCopy0 > math.MaxInt32 || backupRetentionPeriodCopy0 < math.MinInt32 {
+			return nil, fmt.Errorf("error: field BackupRetentionPeriod is of type int32")
+		}
+		backupRetentionPeriodCopy := int32(backupRetentionPeriodCopy0)
+		res.BackupRetentionPeriod = &backupRetentionPeriodCopy
+	}
 	if r.ko.Spec.CopyTagsToSnapshot != nil {
 		res.CopyTagsToSnapshot = r.ko.Spec.CopyTagsToSnapshot
 	}
@@ -2696,9 +2782,9 @@ func (rm *resourceManager) newRestoreDBClusterFromSnapshotInput(
 		res.PubliclyAccessible = r.ko.Spec.PubliclyAccessible
 	}
 	if r.ko.Spec.ScalingConfiguration != nil {
-		resf27 := &svcsdktypes.ScalingConfiguration{}
+		resf28 := &svcsdktypes.ScalingConfiguration{}
 		if r.ko.Spec.ScalingConfiguration.AutoPause != nil {
-			resf27.AutoPause = r.ko.Spec.ScalingConfiguration.AutoPause
+			resf28.AutoPause = r.ko.Spec.ScalingConfiguration.AutoPause
 		}
 		if r.ko.Spec.ScalingConfiguration.MaxCapacity != nil {
 			maxCapacityCopy0 := *r.ko.Spec.ScalingConfiguration.MaxCapacity
@@ -2706,7 +2792,7 @@ func (rm *resourceManager) newRestoreDBClusterFromSnapshotInput(
 				return nil, fmt.Errorf("error: field MaxCapacity is of type int32")
 			}
 			maxCapacityCopy := int32(maxCapacityCopy0)
-			resf27.MaxCapacity = &maxCapacityCopy
+			resf28.MaxCapacity = &maxCapacityCopy
 		}
 		if r.ko.Spec.ScalingConfiguration.MinCapacity != nil {
 			minCapacityCopy0 := *r.ko.Spec.ScalingConfiguration.MinCapacity
@@ -2714,7 +2800,7 @@ func (rm *resourceManager) newRestoreDBClusterFromSnapshotInput(
 				return nil, fmt.Errorf("error: field MinCapacity is of type int32")
 			}
 			minCapacityCopy := int32(minCapacityCopy0)
-			resf27.MinCapacity = &minCapacityCopy
+			resf28.MinCapacity = &minCapacityCopy
 		}
 		if r.ko.Spec.ScalingConfiguration.SecondsBeforeTimeout != nil {
 			secondsBeforeTimeoutCopy0 := *r.ko.Spec.ScalingConfiguration.SecondsBeforeTimeout
@@ -2722,7 +2808,7 @@ func (rm *resourceManager) newRestoreDBClusterFromSnapshotInput(
 				return nil, fmt.Errorf("error: field SecondsBeforeTimeout is of type int32")
 			}
 			secondsBeforeTimeoutCopy := int32(secondsBeforeTimeoutCopy0)
-			resf27.SecondsBeforeTimeout = &secondsBeforeTimeoutCopy
+			resf28.SecondsBeforeTimeout = &secondsBeforeTimeoutCopy
 		}
 		if r.ko.Spec.ScalingConfiguration.SecondsUntilAutoPause != nil {
 			secondsUntilAutoPauseCopy0 := *r.ko.Spec.ScalingConfiguration.SecondsUntilAutoPause
@@ -2730,20 +2816,20 @@ func (rm *resourceManager) newRestoreDBClusterFromSnapshotInput(
 				return nil, fmt.Errorf("error: field SecondsUntilAutoPause is of type int32")
 			}
 			secondsUntilAutoPauseCopy := int32(secondsUntilAutoPauseCopy0)
-			resf27.SecondsUntilAutoPause = &secondsUntilAutoPauseCopy
+			resf28.SecondsUntilAutoPause = &secondsUntilAutoPauseCopy
 		}
 		if r.ko.Spec.ScalingConfiguration.TimeoutAction != nil {
-			resf27.TimeoutAction = r.ko.Spec.ScalingConfiguration.TimeoutAction
+			resf28.TimeoutAction = r.ko.Spec.ScalingConfiguration.TimeoutAction
 		}
-		res.ScalingConfiguration = resf27
+		res.ScalingConfiguration = resf28
 	}
 	if r.ko.Spec.ServerlessV2ScalingConfiguration != nil {
-		resf28 := &svcsdktypes.ServerlessV2ScalingConfiguration{}
+		resf29 := &svcsdktypes.ServerlessV2ScalingConfiguration{}
 		if r.ko.Spec.ServerlessV2ScalingConfiguration.MaxCapacity != nil {
-			resf28.MaxCapacity = r.ko.Spec.ServerlessV2ScalingConfiguration.MaxCapacity
+			resf29.MaxCapacity = r.ko.Spec.ServerlessV2ScalingConfiguration.MaxCapacity
 		}
 		if r.ko.Spec.ServerlessV2ScalingConfiguration.MinCapacity != nil {
-			resf28.MinCapacity = r.ko.Spec.ServerlessV2ScalingConfiguration.MinCapacity
+			resf29.MinCapacity = r.ko.Spec.ServerlessV2ScalingConfiguration.MinCapacity
 		}
 		if r.ko.Spec.ServerlessV2ScalingConfiguration.SecondsUntilAutoPause != nil {
 			secondsUntilAutoPauseCopy0 := *r.ko.Spec.ServerlessV2ScalingConfiguration.SecondsUntilAutoPause
@@ -2751,9 +2837,9 @@ func (rm *resourceManager) newRestoreDBClusterFromSnapshotInput(
 				return nil, fmt.Errorf("error: field SecondsUntilAutoPause is of type int32")
 			}
 			secondsUntilAutoPauseCopy := int32(secondsUntilAutoPauseCopy0)
-			resf28.SecondsUntilAutoPause = &secondsUntilAutoPauseCopy
+			resf29.SecondsUntilAutoPause = &secondsUntilAutoPauseCopy
 		}
-		res.ServerlessV2ScalingConfiguration = resf28
+		res.ServerlessV2ScalingConfiguration = resf29
 	}
 	if r.ko.Spec.SnapshotIdentifier != nil {
 		res.SnapshotIdentifier = r.ko.Spec.SnapshotIdentifier
@@ -2762,18 +2848,18 @@ func (rm *resourceManager) newRestoreDBClusterFromSnapshotInput(
 		res.StorageType = r.ko.Spec.StorageType
 	}
 	if r.ko.Spec.Tags != nil {
-		resf31 := []svcsdktypes.Tag{}
-		for _, resf31iter := range r.ko.Spec.Tags {
-			resf31elem := &svcsdktypes.Tag{}
-			if resf31iter.Key != nil {
-				resf31elem.Key = resf31iter.Key
+		resf32 := []svcsdktypes.Tag{}
+		for _, resf32iter := range r.ko.Spec.Tags {
+			resf32elem := &svcsdktypes.Tag{}
+			if resf32iter.Key != nil {
+				resf32elem.Key = resf32iter.Key
 			}
-			if resf31iter.Value != nil {
-				resf31elem.Value = resf31iter.Value
+			if resf32iter.Value != nil {
+				resf32elem.Value = resf32iter.Value
 			}
-			resf31 = append(resf31, *resf31elem)
+			resf32 = append(resf32, *resf32elem)
 		}
-		res.Tags = resf31
+		res.Tags = resf32
 	}
 	if r.ko.Spec.VPCSecurityGroupIDs != nil {
 		res.VpcSecurityGroupIds = aws.ToStringSlice(r.ko.Spec.VPCSecurityGroupIDs)
@@ -3074,6 +3160,11 @@ func (rm *resourceManager) setResourceFromRestoreDBClusterFromSnapshotOutput(
 	} else {
 		r.ko.Status.IAMDatabaseAuthenticationEnabled = nil
 	}
+	if resp.DBCluster.InternetAccessGatewayEnabled != nil {
+		r.ko.Status.InternetAccessGatewayEnabled = resp.DBCluster.InternetAccessGatewayEnabled
+	} else {
+		r.ko.Status.InternetAccessGatewayEnabled = nil
+	}
 	if resp.DBCluster.Iops != nil {
 		iopsCopy := int64(*resp.DBCluster.Iops)
 		r.ko.Spec.IOPS = &iopsCopy
@@ -3091,17 +3182,17 @@ func (rm *resourceManager) setResourceFromRestoreDBClusterFromSnapshotOutput(
 		r.ko.Status.LatestRestorableTime = nil
 	}
 	if resp.DBCluster.MasterUserSecret != nil {
-		f47 := &svcapitypes.MasterUserSecret{}
+		f48 := &svcapitypes.MasterUserSecret{}
 		if resp.DBCluster.MasterUserSecret.KmsKeyId != nil {
-			f47.KMSKeyID = resp.DBCluster.MasterUserSecret.KmsKeyId
+			f48.KMSKeyID = resp.DBCluster.MasterUserSecret.KmsKeyId
 		}
 		if resp.DBCluster.MasterUserSecret.SecretArn != nil {
-			f47.SecretARN = resp.DBCluster.MasterUserSecret.SecretArn
+			f48.SecretARN = resp.DBCluster.MasterUserSecret.SecretArn
 		}
 		if resp.DBCluster.MasterUserSecret.SecretStatus != nil {
-			f47.SecretStatus = resp.DBCluster.MasterUserSecret.SecretStatus
+			f48.SecretStatus = resp.DBCluster.MasterUserSecret.SecretStatus
 		}
-		r.ko.Status.MasterUserSecret = f47
+		r.ko.Status.MasterUserSecret = f48
 	} else {
 		r.ko.Status.MasterUserSecret = nil
 	}
@@ -3132,42 +3223,42 @@ func (rm *resourceManager) setResourceFromRestoreDBClusterFromSnapshotOutput(
 		r.ko.Spec.NetworkType = nil
 	}
 	if resp.DBCluster.PendingModifiedValues != nil {
-		f53 := &svcapitypes.ClusterPendingModifiedValues{}
+		f54 := &svcapitypes.ClusterPendingModifiedValues{}
 		if resp.DBCluster.PendingModifiedValues.AllocatedStorage != nil {
 			allocatedStorageCopy := int64(*resp.DBCluster.PendingModifiedValues.AllocatedStorage)
-			f53.AllocatedStorage = &allocatedStorageCopy
+			f54.AllocatedStorage = &allocatedStorageCopy
 		}
 		if resp.DBCluster.PendingModifiedValues.BackupRetentionPeriod != nil {
 			backupRetentionPeriodCopy := int64(*resp.DBCluster.PendingModifiedValues.BackupRetentionPeriod)
-			f53.BackupRetentionPeriod = &backupRetentionPeriodCopy
+			f54.BackupRetentionPeriod = &backupRetentionPeriodCopy
 		}
 		if resp.DBCluster.PendingModifiedValues.DBClusterIdentifier != nil {
-			f53.DBClusterIdentifier = resp.DBCluster.PendingModifiedValues.DBClusterIdentifier
+			f54.DBClusterIdentifier = resp.DBCluster.PendingModifiedValues.DBClusterIdentifier
 		}
 		if resp.DBCluster.PendingModifiedValues.EngineVersion != nil {
-			f53.EngineVersion = resp.DBCluster.PendingModifiedValues.EngineVersion
+			f54.EngineVersion = resp.DBCluster.PendingModifiedValues.EngineVersion
 		}
 		if resp.DBCluster.PendingModifiedValues.IAMDatabaseAuthenticationEnabled != nil {
-			f53.IAMDatabaseAuthenticationEnabled = resp.DBCluster.PendingModifiedValues.IAMDatabaseAuthenticationEnabled
+			f54.IAMDatabaseAuthenticationEnabled = resp.DBCluster.PendingModifiedValues.IAMDatabaseAuthenticationEnabled
 		}
 		if resp.DBCluster.PendingModifiedValues.Iops != nil {
 			iopsCopy := int64(*resp.DBCluster.PendingModifiedValues.Iops)
-			f53.IOPS = &iopsCopy
+			f54.IOPS = &iopsCopy
 		}
 		if resp.DBCluster.PendingModifiedValues.MasterUserPassword != nil {
-			f53.MasterUserPassword = resp.DBCluster.PendingModifiedValues.MasterUserPassword
+			f54.MasterUserPassword = resp.DBCluster.PendingModifiedValues.MasterUserPassword
 		}
 		if resp.DBCluster.PendingModifiedValues.PendingCloudwatchLogsExports != nil {
-			f53f7 := &svcapitypes.PendingCloudwatchLogsExports{}
+			f54f7 := &svcapitypes.PendingCloudwatchLogsExports{}
 			if resp.DBCluster.PendingModifiedValues.PendingCloudwatchLogsExports.LogTypesToDisable != nil {
-				f53f7.LogTypesToDisable = aws.StringSlice(resp.DBCluster.PendingModifiedValues.PendingCloudwatchLogsExports.LogTypesToDisable)
+				f54f7.LogTypesToDisable = aws.StringSlice(resp.DBCluster.PendingModifiedValues.PendingCloudwatchLogsExports.LogTypesToDisable)
 			}
 			if resp.DBCluster.PendingModifiedValues.PendingCloudwatchLogsExports.LogTypesToEnable != nil {
-				f53f7.LogTypesToEnable = aws.StringSlice(resp.DBCluster.PendingModifiedValues.PendingCloudwatchLogsExports.LogTypesToEnable)
+				f54f7.LogTypesToEnable = aws.StringSlice(resp.DBCluster.PendingModifiedValues.PendingCloudwatchLogsExports.LogTypesToEnable)
 			}
-			f53.PendingCloudwatchLogsExports = f53f7
+			f54.PendingCloudwatchLogsExports = f54f7
 		}
-		r.ko.Status.PendingModifiedValues = f53
+		r.ko.Status.PendingModifiedValues = f54
 	} else {
 		r.ko.Status.PendingModifiedValues = nil
 	}
@@ -3229,46 +3320,51 @@ func (rm *resourceManager) setResourceFromRestoreDBClusterFromSnapshotOutput(
 		r.ko.Spec.ReplicationSourceIdentifier = nil
 	}
 	if resp.DBCluster.ScalingConfigurationInfo != nil {
-		f65 := &svcapitypes.ScalingConfiguration{}
+		f66 := &svcapitypes.ScalingConfiguration{}
 		if resp.DBCluster.ScalingConfigurationInfo.AutoPause != nil {
-			f65.AutoPause = resp.DBCluster.ScalingConfigurationInfo.AutoPause
+			f66.AutoPause = resp.DBCluster.ScalingConfigurationInfo.AutoPause
 		}
 		if resp.DBCluster.ScalingConfigurationInfo.MaxCapacity != nil {
 			maxCapacityCopy := int64(*resp.DBCluster.ScalingConfigurationInfo.MaxCapacity)
-			f65.MaxCapacity = &maxCapacityCopy
+			f66.MaxCapacity = &maxCapacityCopy
 		}
 		if resp.DBCluster.ScalingConfigurationInfo.MinCapacity != nil {
 			minCapacityCopy := int64(*resp.DBCluster.ScalingConfigurationInfo.MinCapacity)
-			f65.MinCapacity = &minCapacityCopy
+			f66.MinCapacity = &minCapacityCopy
 		}
 		if resp.DBCluster.ScalingConfigurationInfo.SecondsBeforeTimeout != nil {
 			secondsBeforeTimeoutCopy := int64(*resp.DBCluster.ScalingConfigurationInfo.SecondsBeforeTimeout)
-			f65.SecondsBeforeTimeout = &secondsBeforeTimeoutCopy
+			f66.SecondsBeforeTimeout = &secondsBeforeTimeoutCopy
 		}
 		if resp.DBCluster.ScalingConfigurationInfo.SecondsUntilAutoPause != nil {
 			secondsUntilAutoPauseCopy := int64(*resp.DBCluster.ScalingConfigurationInfo.SecondsUntilAutoPause)
-			f65.SecondsUntilAutoPause = &secondsUntilAutoPauseCopy
+			f66.SecondsUntilAutoPause = &secondsUntilAutoPauseCopy
 		}
 		if resp.DBCluster.ScalingConfigurationInfo.TimeoutAction != nil {
-			f65.TimeoutAction = resp.DBCluster.ScalingConfigurationInfo.TimeoutAction
+			f66.TimeoutAction = resp.DBCluster.ScalingConfigurationInfo.TimeoutAction
 		}
-		r.ko.Spec.ScalingConfiguration = f65
+		r.ko.Spec.ScalingConfiguration = f66
 	} else {
 		r.ko.Spec.ScalingConfiguration = nil
 	}
+	if resp.DBCluster.ServerlessV2PlatformVersion != nil {
+		r.ko.Status.ServerlessV2PlatformVersion = resp.DBCluster.ServerlessV2PlatformVersion
+	} else {
+		r.ko.Status.ServerlessV2PlatformVersion = nil
+	}
 	if resp.DBCluster.ServerlessV2ScalingConfiguration != nil {
-		f66 := &svcapitypes.ServerlessV2ScalingConfiguration{}
+		f68 := &svcapitypes.ServerlessV2ScalingConfiguration{}
 		if resp.DBCluster.ServerlessV2ScalingConfiguration.MaxCapacity != nil {
-			f66.MaxCapacity = resp.DBCluster.ServerlessV2ScalingConfiguration.MaxCapacity
+			f68.MaxCapacity = resp.DBCluster.ServerlessV2ScalingConfiguration.MaxCapacity
 		}
 		if resp.DBCluster.ServerlessV2ScalingConfiguration.MinCapacity != nil {
-			f66.MinCapacity = resp.DBCluster.ServerlessV2ScalingConfiguration.MinCapacity
+			f68.MinCapacity = resp.DBCluster.ServerlessV2ScalingConfiguration.MinCapacity
 		}
 		if resp.DBCluster.ServerlessV2ScalingConfiguration.SecondsUntilAutoPause != nil {
 			secondsUntilAutoPauseCopy := int64(*resp.DBCluster.ServerlessV2ScalingConfiguration.SecondsUntilAutoPause)
-			f66.SecondsUntilAutoPause = &secondsUntilAutoPauseCopy
+			f68.SecondsUntilAutoPause = &secondsUntilAutoPauseCopy
 		}
-		r.ko.Spec.ServerlessV2ScalingConfiguration = f66
+		r.ko.Spec.ServerlessV2ScalingConfiguration = f68
 	} else {
 		r.ko.Spec.ServerlessV2ScalingConfiguration = nil
 	}
@@ -3282,40 +3378,55 @@ func (rm *resourceManager) setResourceFromRestoreDBClusterFromSnapshotOutput(
 	} else {
 		r.ko.Spec.StorageEncrypted = nil
 	}
+	if resp.DBCluster.StorageEncryptionType != "" {
+		r.ko.Status.StorageEncryptionType = aws.String(string(resp.DBCluster.StorageEncryptionType))
+	} else {
+		r.ko.Status.StorageEncryptionType = nil
+	}
 	if resp.DBCluster.StorageType != nil {
 		r.ko.Spec.StorageType = resp.DBCluster.StorageType
 	} else {
 		r.ko.Spec.StorageType = nil
 	}
 	if resp.DBCluster.TagList != nil {
-		f70 := []*svcapitypes.Tag{}
-		for _, f70iter := range resp.DBCluster.TagList {
-			f70elem := &svcapitypes.Tag{}
-			if f70iter.Key != nil {
-				f70elem.Key = f70iter.Key
+		f73 := []*svcapitypes.Tag{}
+		for _, f73iter := range resp.DBCluster.TagList {
+			f73elem := &svcapitypes.Tag{}
+			if f73iter.Key != nil {
+				f73elem.Key = f73iter.Key
 			}
-			if f70iter.Value != nil {
-				f70elem.Value = f70iter.Value
+			if f73iter.Value != nil {
+				f73elem.Value = f73iter.Value
 			}
-			f70 = append(f70, f70elem)
+			f73 = append(f73, f73elem)
 		}
-		r.ko.Status.TagList = f70
+		r.ko.Status.TagList = f73
 	} else {
 		r.ko.Status.TagList = nil
 	}
+	if resp.DBCluster.UpgradeRolloutOrder != "" {
+		r.ko.Status.UpgradeRolloutOrder = aws.String(string(resp.DBCluster.UpgradeRolloutOrder))
+	} else {
+		r.ko.Status.UpgradeRolloutOrder = nil
+	}
+	if resp.DBCluster.VPCNetworkingEnabled != nil {
+		r.ko.Status.VPCNetworkingEnabled = resp.DBCluster.VPCNetworkingEnabled
+	} else {
+		r.ko.Status.VPCNetworkingEnabled = nil
+	}
 	if resp.DBCluster.VpcSecurityGroups != nil {
-		f71 := []*svcapitypes.VPCSecurityGroupMembership{}
-		for _, f71iter := range resp.DBCluster.VpcSecurityGroups {
-			f71elem := &svcapitypes.VPCSecurityGroupMembership{}
-			if f71iter.Status != nil {
-				f71elem.Status = f71iter.Status
+		f76 := []*svcapitypes.VPCSecurityGroupMembership{}
+		for _, f76iter := range resp.DBCluster.VpcSecurityGroups {
+			f76elem := &svcapitypes.VPCSecurityGroupMembership{}
+			if f76iter.Status != nil {
+				f76elem.Status = f76iter.Status
 			}
-			if f71iter.VpcSecurityGroupId != nil {
-				f71elem.VPCSecurityGroupID = f71iter.VpcSecurityGroupId
+			if f76iter.VpcSecurityGroupId != nil {
+				f76elem.VPCSecurityGroupID = f76iter.VpcSecurityGroupId
 			}
-			f71 = append(f71, f71elem)
+			f76 = append(f76, f76elem)
 		}
-		r.ko.Status.VPCSecurityGroups = f71
+		r.ko.Status.VPCSecurityGroups = f76
 	} else {
 		r.ko.Status.VPCSecurityGroups = nil
 	}
@@ -3331,6 +3442,14 @@ func (rm *resourceManager) newRestoreDBClusterToPointInTimeInput(
 
 	if r.ko.Spec.BacktrackWindow != nil {
 		res.BacktrackWindow = r.ko.Spec.BacktrackWindow
+	}
+	if r.ko.Spec.BackupRetentionPeriod != nil {
+		backupRetentionPeriodCopy0 := *r.ko.Spec.BackupRetentionPeriod
+		if backupRetentionPeriodCopy0 > math.MaxInt32 || backupRetentionPeriodCopy0 < math.MinInt32 {
+			return nil, fmt.Errorf("error: field BackupRetentionPeriod is of type int32")
+		}
+		backupRetentionPeriodCopy := int32(backupRetentionPeriodCopy0)
+		res.BackupRetentionPeriod = &backupRetentionPeriodCopy
 	}
 	if r.ko.Spec.CopyTagsToSnapshot != nil {
 		res.CopyTagsToSnapshot = r.ko.Spec.CopyTagsToSnapshot
@@ -3425,9 +3544,9 @@ func (rm *resourceManager) newRestoreDBClusterToPointInTimeInput(
 		res.RestoreType = r.ko.Spec.RestoreType
 	}
 	if r.ko.Spec.ScalingConfiguration != nil {
-		resf25 := &svcsdktypes.ScalingConfiguration{}
+		resf26 := &svcsdktypes.ScalingConfiguration{}
 		if r.ko.Spec.ScalingConfiguration.AutoPause != nil {
-			resf25.AutoPause = r.ko.Spec.ScalingConfiguration.AutoPause
+			resf26.AutoPause = r.ko.Spec.ScalingConfiguration.AutoPause
 		}
 		if r.ko.Spec.ScalingConfiguration.MaxCapacity != nil {
 			maxCapacityCopy0 := *r.ko.Spec.ScalingConfiguration.MaxCapacity
@@ -3435,7 +3554,7 @@ func (rm *resourceManager) newRestoreDBClusterToPointInTimeInput(
 				return nil, fmt.Errorf("error: field MaxCapacity is of type int32")
 			}
 			maxCapacityCopy := int32(maxCapacityCopy0)
-			resf25.MaxCapacity = &maxCapacityCopy
+			resf26.MaxCapacity = &maxCapacityCopy
 		}
 		if r.ko.Spec.ScalingConfiguration.MinCapacity != nil {
 			minCapacityCopy0 := *r.ko.Spec.ScalingConfiguration.MinCapacity
@@ -3443,7 +3562,7 @@ func (rm *resourceManager) newRestoreDBClusterToPointInTimeInput(
 				return nil, fmt.Errorf("error: field MinCapacity is of type int32")
 			}
 			minCapacityCopy := int32(minCapacityCopy0)
-			resf25.MinCapacity = &minCapacityCopy
+			resf26.MinCapacity = &minCapacityCopy
 		}
 		if r.ko.Spec.ScalingConfiguration.SecondsBeforeTimeout != nil {
 			secondsBeforeTimeoutCopy0 := *r.ko.Spec.ScalingConfiguration.SecondsBeforeTimeout
@@ -3451,7 +3570,7 @@ func (rm *resourceManager) newRestoreDBClusterToPointInTimeInput(
 				return nil, fmt.Errorf("error: field SecondsBeforeTimeout is of type int32")
 			}
 			secondsBeforeTimeoutCopy := int32(secondsBeforeTimeoutCopy0)
-			resf25.SecondsBeforeTimeout = &secondsBeforeTimeoutCopy
+			resf26.SecondsBeforeTimeout = &secondsBeforeTimeoutCopy
 		}
 		if r.ko.Spec.ScalingConfiguration.SecondsUntilAutoPause != nil {
 			secondsUntilAutoPauseCopy0 := *r.ko.Spec.ScalingConfiguration.SecondsUntilAutoPause
@@ -3459,20 +3578,20 @@ func (rm *resourceManager) newRestoreDBClusterToPointInTimeInput(
 				return nil, fmt.Errorf("error: field SecondsUntilAutoPause is of type int32")
 			}
 			secondsUntilAutoPauseCopy := int32(secondsUntilAutoPauseCopy0)
-			resf25.SecondsUntilAutoPause = &secondsUntilAutoPauseCopy
+			resf26.SecondsUntilAutoPause = &secondsUntilAutoPauseCopy
 		}
 		if r.ko.Spec.ScalingConfiguration.TimeoutAction != nil {
-			resf25.TimeoutAction = r.ko.Spec.ScalingConfiguration.TimeoutAction
+			resf26.TimeoutAction = r.ko.Spec.ScalingConfiguration.TimeoutAction
 		}
-		res.ScalingConfiguration = resf25
+		res.ScalingConfiguration = resf26
 	}
 	if r.ko.Spec.ServerlessV2ScalingConfiguration != nil {
-		resf26 := &svcsdktypes.ServerlessV2ScalingConfiguration{}
+		resf27 := &svcsdktypes.ServerlessV2ScalingConfiguration{}
 		if r.ko.Spec.ServerlessV2ScalingConfiguration.MaxCapacity != nil {
-			resf26.MaxCapacity = r.ko.Spec.ServerlessV2ScalingConfiguration.MaxCapacity
+			resf27.MaxCapacity = r.ko.Spec.ServerlessV2ScalingConfiguration.MaxCapacity
 		}
 		if r.ko.Spec.ServerlessV2ScalingConfiguration.MinCapacity != nil {
-			resf26.MinCapacity = r.ko.Spec.ServerlessV2ScalingConfiguration.MinCapacity
+			resf27.MinCapacity = r.ko.Spec.ServerlessV2ScalingConfiguration.MinCapacity
 		}
 		if r.ko.Spec.ServerlessV2ScalingConfiguration.SecondsUntilAutoPause != nil {
 			secondsUntilAutoPauseCopy0 := *r.ko.Spec.ServerlessV2ScalingConfiguration.SecondsUntilAutoPause
@@ -3480,9 +3599,9 @@ func (rm *resourceManager) newRestoreDBClusterToPointInTimeInput(
 				return nil, fmt.Errorf("error: field SecondsUntilAutoPause is of type int32")
 			}
 			secondsUntilAutoPauseCopy := int32(secondsUntilAutoPauseCopy0)
-			resf26.SecondsUntilAutoPause = &secondsUntilAutoPauseCopy
+			resf27.SecondsUntilAutoPause = &secondsUntilAutoPauseCopy
 		}
-		res.ServerlessV2ScalingConfiguration = resf26
+		res.ServerlessV2ScalingConfiguration = resf27
 	}
 	if r.ko.Spec.SourceDBClusterIdentifier != nil {
 		res.SourceDBClusterIdentifier = r.ko.Spec.SourceDBClusterIdentifier
@@ -3491,18 +3610,18 @@ func (rm *resourceManager) newRestoreDBClusterToPointInTimeInput(
 		res.StorageType = r.ko.Spec.StorageType
 	}
 	if r.ko.Spec.Tags != nil {
-		resf29 := []svcsdktypes.Tag{}
-		for _, resf29iter := range r.ko.Spec.Tags {
-			resf29elem := &svcsdktypes.Tag{}
-			if resf29iter.Key != nil {
-				resf29elem.Key = resf29iter.Key
+		resf30 := []svcsdktypes.Tag{}
+		for _, resf30iter := range r.ko.Spec.Tags {
+			resf30elem := &svcsdktypes.Tag{}
+			if resf30iter.Key != nil {
+				resf30elem.Key = resf30iter.Key
 			}
-			if resf29iter.Value != nil {
-				resf29elem.Value = resf29iter.Value
+			if resf30iter.Value != nil {
+				resf30elem.Value = resf30iter.Value
 			}
-			resf29 = append(resf29, *resf29elem)
+			resf30 = append(resf30, *resf30elem)
 		}
-		res.Tags = resf29
+		res.Tags = resf30
 	}
 	if r.ko.Spec.UseLatestRestorableTime != nil {
 		res.UseLatestRestorableTime = r.ko.Spec.UseLatestRestorableTime
@@ -3806,6 +3925,11 @@ func (rm *resourceManager) setResourceFromRestoreDBClusterToPointInTimeOutput(
 	} else {
 		r.ko.Status.IAMDatabaseAuthenticationEnabled = nil
 	}
+	if resp.DBCluster.InternetAccessGatewayEnabled != nil {
+		r.ko.Status.InternetAccessGatewayEnabled = resp.DBCluster.InternetAccessGatewayEnabled
+	} else {
+		r.ko.Status.InternetAccessGatewayEnabled = nil
+	}
 	if resp.DBCluster.Iops != nil {
 		iopsCopy := int64(*resp.DBCluster.Iops)
 		r.ko.Spec.IOPS = &iopsCopy
@@ -3823,17 +3947,17 @@ func (rm *resourceManager) setResourceFromRestoreDBClusterToPointInTimeOutput(
 		r.ko.Status.LatestRestorableTime = nil
 	}
 	if resp.DBCluster.MasterUserSecret != nil {
-		f47 := &svcapitypes.MasterUserSecret{}
+		f48 := &svcapitypes.MasterUserSecret{}
 		if resp.DBCluster.MasterUserSecret.KmsKeyId != nil {
-			f47.KMSKeyID = resp.DBCluster.MasterUserSecret.KmsKeyId
+			f48.KMSKeyID = resp.DBCluster.MasterUserSecret.KmsKeyId
 		}
 		if resp.DBCluster.MasterUserSecret.SecretArn != nil {
-			f47.SecretARN = resp.DBCluster.MasterUserSecret.SecretArn
+			f48.SecretARN = resp.DBCluster.MasterUserSecret.SecretArn
 		}
 		if resp.DBCluster.MasterUserSecret.SecretStatus != nil {
-			f47.SecretStatus = resp.DBCluster.MasterUserSecret.SecretStatus
+			f48.SecretStatus = resp.DBCluster.MasterUserSecret.SecretStatus
 		}
-		r.ko.Status.MasterUserSecret = f47
+		r.ko.Status.MasterUserSecret = f48
 	} else {
 		r.ko.Status.MasterUserSecret = nil
 	}
@@ -3864,42 +3988,42 @@ func (rm *resourceManager) setResourceFromRestoreDBClusterToPointInTimeOutput(
 		r.ko.Spec.NetworkType = nil
 	}
 	if resp.DBCluster.PendingModifiedValues != nil {
-		f53 := &svcapitypes.ClusterPendingModifiedValues{}
+		f54 := &svcapitypes.ClusterPendingModifiedValues{}
 		if resp.DBCluster.PendingModifiedValues.AllocatedStorage != nil {
 			allocatedStorageCopy := int64(*resp.DBCluster.PendingModifiedValues.AllocatedStorage)
-			f53.AllocatedStorage = &allocatedStorageCopy
+			f54.AllocatedStorage = &allocatedStorageCopy
 		}
 		if resp.DBCluster.PendingModifiedValues.BackupRetentionPeriod != nil {
 			backupRetentionPeriodCopy := int64(*resp.DBCluster.PendingModifiedValues.BackupRetentionPeriod)
-			f53.BackupRetentionPeriod = &backupRetentionPeriodCopy
+			f54.BackupRetentionPeriod = &backupRetentionPeriodCopy
 		}
 		if resp.DBCluster.PendingModifiedValues.DBClusterIdentifier != nil {
-			f53.DBClusterIdentifier = resp.DBCluster.PendingModifiedValues.DBClusterIdentifier
+			f54.DBClusterIdentifier = resp.DBCluster.PendingModifiedValues.DBClusterIdentifier
 		}
 		if resp.DBCluster.PendingModifiedValues.EngineVersion != nil {
-			f53.EngineVersion = resp.DBCluster.PendingModifiedValues.EngineVersion
+			f54.EngineVersion = resp.DBCluster.PendingModifiedValues.EngineVersion
 		}
 		if resp.DBCluster.PendingModifiedValues.IAMDatabaseAuthenticationEnabled != nil {
-			f53.IAMDatabaseAuthenticationEnabled = resp.DBCluster.PendingModifiedValues.IAMDatabaseAuthenticationEnabled
+			f54.IAMDatabaseAuthenticationEnabled = resp.DBCluster.PendingModifiedValues.IAMDatabaseAuthenticationEnabled
 		}
 		if resp.DBCluster.PendingModifiedValues.Iops != nil {
 			iopsCopy := int64(*resp.DBCluster.PendingModifiedValues.Iops)
-			f53.IOPS = &iopsCopy
+			f54.IOPS = &iopsCopy
 		}
 		if resp.DBCluster.PendingModifiedValues.MasterUserPassword != nil {
-			f53.MasterUserPassword = resp.DBCluster.PendingModifiedValues.MasterUserPassword
+			f54.MasterUserPassword = resp.DBCluster.PendingModifiedValues.MasterUserPassword
 		}
 		if resp.DBCluster.PendingModifiedValues.PendingCloudwatchLogsExports != nil {
-			f53f7 := &svcapitypes.PendingCloudwatchLogsExports{}
+			f54f7 := &svcapitypes.PendingCloudwatchLogsExports{}
 			if resp.DBCluster.PendingModifiedValues.PendingCloudwatchLogsExports.LogTypesToDisable != nil {
-				f53f7.LogTypesToDisable = aws.StringSlice(resp.DBCluster.PendingModifiedValues.PendingCloudwatchLogsExports.LogTypesToDisable)
+				f54f7.LogTypesToDisable = aws.StringSlice(resp.DBCluster.PendingModifiedValues.PendingCloudwatchLogsExports.LogTypesToDisable)
 			}
 			if resp.DBCluster.PendingModifiedValues.PendingCloudwatchLogsExports.LogTypesToEnable != nil {
-				f53f7.LogTypesToEnable = aws.StringSlice(resp.DBCluster.PendingModifiedValues.PendingCloudwatchLogsExports.LogTypesToEnable)
+				f54f7.LogTypesToEnable = aws.StringSlice(resp.DBCluster.PendingModifiedValues.PendingCloudwatchLogsExports.LogTypesToEnable)
 			}
-			f53.PendingCloudwatchLogsExports = f53f7
+			f54.PendingCloudwatchLogsExports = f54f7
 		}
-		r.ko.Status.PendingModifiedValues = f53
+		r.ko.Status.PendingModifiedValues = f54
 	} else {
 		r.ko.Status.PendingModifiedValues = nil
 	}
@@ -3961,46 +4085,51 @@ func (rm *resourceManager) setResourceFromRestoreDBClusterToPointInTimeOutput(
 		r.ko.Spec.ReplicationSourceIdentifier = nil
 	}
 	if resp.DBCluster.ScalingConfigurationInfo != nil {
-		f65 := &svcapitypes.ScalingConfiguration{}
+		f66 := &svcapitypes.ScalingConfiguration{}
 		if resp.DBCluster.ScalingConfigurationInfo.AutoPause != nil {
-			f65.AutoPause = resp.DBCluster.ScalingConfigurationInfo.AutoPause
+			f66.AutoPause = resp.DBCluster.ScalingConfigurationInfo.AutoPause
 		}
 		if resp.DBCluster.ScalingConfigurationInfo.MaxCapacity != nil {
 			maxCapacityCopy := int64(*resp.DBCluster.ScalingConfigurationInfo.MaxCapacity)
-			f65.MaxCapacity = &maxCapacityCopy
+			f66.MaxCapacity = &maxCapacityCopy
 		}
 		if resp.DBCluster.ScalingConfigurationInfo.MinCapacity != nil {
 			minCapacityCopy := int64(*resp.DBCluster.ScalingConfigurationInfo.MinCapacity)
-			f65.MinCapacity = &minCapacityCopy
+			f66.MinCapacity = &minCapacityCopy
 		}
 		if resp.DBCluster.ScalingConfigurationInfo.SecondsBeforeTimeout != nil {
 			secondsBeforeTimeoutCopy := int64(*resp.DBCluster.ScalingConfigurationInfo.SecondsBeforeTimeout)
-			f65.SecondsBeforeTimeout = &secondsBeforeTimeoutCopy
+			f66.SecondsBeforeTimeout = &secondsBeforeTimeoutCopy
 		}
 		if resp.DBCluster.ScalingConfigurationInfo.SecondsUntilAutoPause != nil {
 			secondsUntilAutoPauseCopy := int64(*resp.DBCluster.ScalingConfigurationInfo.SecondsUntilAutoPause)
-			f65.SecondsUntilAutoPause = &secondsUntilAutoPauseCopy
+			f66.SecondsUntilAutoPause = &secondsUntilAutoPauseCopy
 		}
 		if resp.DBCluster.ScalingConfigurationInfo.TimeoutAction != nil {
-			f65.TimeoutAction = resp.DBCluster.ScalingConfigurationInfo.TimeoutAction
+			f66.TimeoutAction = resp.DBCluster.ScalingConfigurationInfo.TimeoutAction
 		}
-		r.ko.Spec.ScalingConfiguration = f65
+		r.ko.Spec.ScalingConfiguration = f66
 	} else {
 		r.ko.Spec.ScalingConfiguration = nil
 	}
+	if resp.DBCluster.ServerlessV2PlatformVersion != nil {
+		r.ko.Status.ServerlessV2PlatformVersion = resp.DBCluster.ServerlessV2PlatformVersion
+	} else {
+		r.ko.Status.ServerlessV2PlatformVersion = nil
+	}
 	if resp.DBCluster.ServerlessV2ScalingConfiguration != nil {
-		f66 := &svcapitypes.ServerlessV2ScalingConfiguration{}
+		f68 := &svcapitypes.ServerlessV2ScalingConfiguration{}
 		if resp.DBCluster.ServerlessV2ScalingConfiguration.MaxCapacity != nil {
-			f66.MaxCapacity = resp.DBCluster.ServerlessV2ScalingConfiguration.MaxCapacity
+			f68.MaxCapacity = resp.DBCluster.ServerlessV2ScalingConfiguration.MaxCapacity
 		}
 		if resp.DBCluster.ServerlessV2ScalingConfiguration.MinCapacity != nil {
-			f66.MinCapacity = resp.DBCluster.ServerlessV2ScalingConfiguration.MinCapacity
+			f68.MinCapacity = resp.DBCluster.ServerlessV2ScalingConfiguration.MinCapacity
 		}
 		if resp.DBCluster.ServerlessV2ScalingConfiguration.SecondsUntilAutoPause != nil {
 			secondsUntilAutoPauseCopy := int64(*resp.DBCluster.ServerlessV2ScalingConfiguration.SecondsUntilAutoPause)
-			f66.SecondsUntilAutoPause = &secondsUntilAutoPauseCopy
+			f68.SecondsUntilAutoPause = &secondsUntilAutoPauseCopy
 		}
-		r.ko.Spec.ServerlessV2ScalingConfiguration = f66
+		r.ko.Spec.ServerlessV2ScalingConfiguration = f68
 	} else {
 		r.ko.Spec.ServerlessV2ScalingConfiguration = nil
 	}
@@ -4014,40 +4143,55 @@ func (rm *resourceManager) setResourceFromRestoreDBClusterToPointInTimeOutput(
 	} else {
 		r.ko.Spec.StorageEncrypted = nil
 	}
+	if resp.DBCluster.StorageEncryptionType != "" {
+		r.ko.Status.StorageEncryptionType = aws.String(string(resp.DBCluster.StorageEncryptionType))
+	} else {
+		r.ko.Status.StorageEncryptionType = nil
+	}
 	if resp.DBCluster.StorageType != nil {
 		r.ko.Spec.StorageType = resp.DBCluster.StorageType
 	} else {
 		r.ko.Spec.StorageType = nil
 	}
 	if resp.DBCluster.TagList != nil {
-		f70 := []*svcapitypes.Tag{}
-		for _, f70iter := range resp.DBCluster.TagList {
-			f70elem := &svcapitypes.Tag{}
-			if f70iter.Key != nil {
-				f70elem.Key = f70iter.Key
+		f73 := []*svcapitypes.Tag{}
+		for _, f73iter := range resp.DBCluster.TagList {
+			f73elem := &svcapitypes.Tag{}
+			if f73iter.Key != nil {
+				f73elem.Key = f73iter.Key
 			}
-			if f70iter.Value != nil {
-				f70elem.Value = f70iter.Value
+			if f73iter.Value != nil {
+				f73elem.Value = f73iter.Value
 			}
-			f70 = append(f70, f70elem)
+			f73 = append(f73, f73elem)
 		}
-		r.ko.Status.TagList = f70
+		r.ko.Status.TagList = f73
 	} else {
 		r.ko.Status.TagList = nil
 	}
+	if resp.DBCluster.UpgradeRolloutOrder != "" {
+		r.ko.Status.UpgradeRolloutOrder = aws.String(string(resp.DBCluster.UpgradeRolloutOrder))
+	} else {
+		r.ko.Status.UpgradeRolloutOrder = nil
+	}
+	if resp.DBCluster.VPCNetworkingEnabled != nil {
+		r.ko.Status.VPCNetworkingEnabled = resp.DBCluster.VPCNetworkingEnabled
+	} else {
+		r.ko.Status.VPCNetworkingEnabled = nil
+	}
 	if resp.DBCluster.VpcSecurityGroups != nil {
-		f71 := []*svcapitypes.VPCSecurityGroupMembership{}
-		for _, f71iter := range resp.DBCluster.VpcSecurityGroups {
-			f71elem := &svcapitypes.VPCSecurityGroupMembership{}
-			if f71iter.Status != nil {
-				f71elem.Status = f71iter.Status
+		f76 := []*svcapitypes.VPCSecurityGroupMembership{}
+		for _, f76iter := range resp.DBCluster.VpcSecurityGroups {
+			f76elem := &svcapitypes.VPCSecurityGroupMembership{}
+			if f76iter.Status != nil {
+				f76elem.Status = f76iter.Status
 			}
-			if f71iter.VpcSecurityGroupId != nil {
-				f71elem.VPCSecurityGroupID = f71iter.VpcSecurityGroupId
+			if f76iter.VpcSecurityGroupId != nil {
+				f76elem.VPCSecurityGroupID = f76iter.VpcSecurityGroupId
 			}
-			f71 = append(f71, f71elem)
+			f76 = append(f76, f76elem)
 		}
-		r.ko.Status.VPCSecurityGroups = f71
+		r.ko.Status.VPCSecurityGroups = f76
 	} else {
 		r.ko.Status.VPCSecurityGroups = nil
 	}

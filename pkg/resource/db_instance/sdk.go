@@ -733,6 +733,11 @@ func (rm *resourceManager) sdkFind(
 		} else {
 			ko.Spec.StorageEncrypted = nil
 		}
+		if elem.StorageEncryptionType != "" {
+			ko.Status.StorageEncryptionType = aws.String(string(elem.StorageEncryptionType))
+		} else {
+			ko.Status.StorageEncryptionType = nil
+		}
 		if elem.StorageThroughput != nil {
 			storageThroughputCopy := int64(*elem.StorageThroughput)
 			ko.Spec.StorageThroughput = &storageThroughputCopy
@@ -744,6 +749,11 @@ func (rm *resourceManager) sdkFind(
 		} else {
 			ko.Spec.StorageType = nil
 		}
+		if elem.StorageVolumeStatus != nil {
+			ko.Status.StorageVolumeStatus = elem.StorageVolumeStatus
+		} else {
+			ko.Status.StorageVolumeStatus = nil
+		}
 		if elem.TdeCredentialArn != nil {
 			ko.Spec.TDECredentialARN = elem.TdeCredentialArn
 		} else {
@@ -754,19 +764,24 @@ func (rm *resourceManager) sdkFind(
 		} else {
 			ko.Spec.Timezone = nil
 		}
+		if elem.UpgradeRolloutOrder != "" {
+			ko.Status.UpgradeRolloutOrder = aws.String(string(elem.UpgradeRolloutOrder))
+		} else {
+			ko.Status.UpgradeRolloutOrder = nil
+		}
 		if elem.VpcSecurityGroups != nil {
-			f79 := []*svcapitypes.VPCSecurityGroupMembership{}
-			for _, f79iter := range elem.VpcSecurityGroups {
-				f79elem := &svcapitypes.VPCSecurityGroupMembership{}
-				if f79iter.Status != nil {
-					f79elem.Status = f79iter.Status
+			f82 := []*svcapitypes.VPCSecurityGroupMembership{}
+			for _, f82iter := range elem.VpcSecurityGroups {
+				f82elem := &svcapitypes.VPCSecurityGroupMembership{}
+				if f82iter.Status != nil {
+					f82elem.Status = f82iter.Status
 				}
-				if f79iter.VpcSecurityGroupId != nil {
-					f79elem.VPCSecurityGroupID = f79iter.VpcSecurityGroupId
+				if f82iter.VpcSecurityGroupId != nil {
+					f82elem.VPCSecurityGroupID = f82iter.VpcSecurityGroupId
 				}
-				f79 = append(f79, f79elem)
+				f82 = append(f82, f82elem)
 			}
-			ko.Status.VPCSecurityGroups = f79
+			ko.Status.VPCSecurityGroups = f82
 		} else {
 			ko.Status.VPCSecurityGroups = nil
 		}
@@ -1609,6 +1624,11 @@ func (rm *resourceManager) sdkCreate(
 	} else {
 		ko.Spec.StorageEncrypted = nil
 	}
+	if resp.DBInstance.StorageEncryptionType != "" {
+		ko.Status.StorageEncryptionType = aws.String(string(resp.DBInstance.StorageEncryptionType))
+	} else {
+		ko.Status.StorageEncryptionType = nil
+	}
 	if resp.DBInstance.StorageThroughput != nil {
 		storageThroughputCopy := int64(*resp.DBInstance.StorageThroughput)
 		ko.Spec.StorageThroughput = &storageThroughputCopy
@@ -1620,6 +1640,11 @@ func (rm *resourceManager) sdkCreate(
 	} else {
 		ko.Spec.StorageType = nil
 	}
+	if resp.DBInstance.StorageVolumeStatus != nil {
+		ko.Status.StorageVolumeStatus = resp.DBInstance.StorageVolumeStatus
+	} else {
+		ko.Status.StorageVolumeStatus = nil
+	}
 	if resp.DBInstance.TdeCredentialArn != nil {
 		ko.Spec.TDECredentialARN = resp.DBInstance.TdeCredentialArn
 	} else {
@@ -1630,19 +1655,24 @@ func (rm *resourceManager) sdkCreate(
 	} else {
 		ko.Spec.Timezone = nil
 	}
+	if resp.DBInstance.UpgradeRolloutOrder != "" {
+		ko.Status.UpgradeRolloutOrder = aws.String(string(resp.DBInstance.UpgradeRolloutOrder))
+	} else {
+		ko.Status.UpgradeRolloutOrder = nil
+	}
 	if resp.DBInstance.VpcSecurityGroups != nil {
-		f79 := []*svcapitypes.VPCSecurityGroupMembership{}
-		for _, f79iter := range resp.DBInstance.VpcSecurityGroups {
-			f79elem := &svcapitypes.VPCSecurityGroupMembership{}
-			if f79iter.Status != nil {
-				f79elem.Status = f79iter.Status
+		f82 := []*svcapitypes.VPCSecurityGroupMembership{}
+		for _, f82iter := range resp.DBInstance.VpcSecurityGroups {
+			f82elem := &svcapitypes.VPCSecurityGroupMembership{}
+			if f82iter.Status != nil {
+				f82elem.Status = f82iter.Status
 			}
-			if f79iter.VpcSecurityGroupId != nil {
-				f79elem.VPCSecurityGroupID = f79iter.VpcSecurityGroupId
+			if f82iter.VpcSecurityGroupId != nil {
+				f82elem.VPCSecurityGroupID = f82iter.VpcSecurityGroupId
 			}
-			f79 = append(f79, f79elem)
+			f82 = append(f82, f82elem)
 		}
-		ko.Status.VPCSecurityGroups = f79
+		ko.Status.VPCSecurityGroups = f82
 	} else {
 		ko.Status.VPCSecurityGroups = nil
 	}
@@ -2653,6 +2683,11 @@ func (rm *resourceManager) sdkUpdate(
 	} else {
 		ko.Spec.StorageEncrypted = nil
 	}
+	if resp.DBInstance.StorageEncryptionType != "" {
+		ko.Status.StorageEncryptionType = aws.String(string(resp.DBInstance.StorageEncryptionType))
+	} else {
+		ko.Status.StorageEncryptionType = nil
+	}
 	if resp.DBInstance.StorageThroughput != nil {
 		storageThroughputCopy := int64(*resp.DBInstance.StorageThroughput)
 		ko.Spec.StorageThroughput = &storageThroughputCopy
@@ -2664,6 +2699,11 @@ func (rm *resourceManager) sdkUpdate(
 	} else {
 		ko.Spec.StorageType = nil
 	}
+	if resp.DBInstance.StorageVolumeStatus != nil {
+		ko.Status.StorageVolumeStatus = resp.DBInstance.StorageVolumeStatus
+	} else {
+		ko.Status.StorageVolumeStatus = nil
+	}
 	if resp.DBInstance.TdeCredentialArn != nil {
 		ko.Spec.TDECredentialARN = resp.DBInstance.TdeCredentialArn
 	} else {
@@ -2674,19 +2714,24 @@ func (rm *resourceManager) sdkUpdate(
 	} else {
 		ko.Spec.Timezone = nil
 	}
+	if resp.DBInstance.UpgradeRolloutOrder != "" {
+		ko.Status.UpgradeRolloutOrder = aws.String(string(resp.DBInstance.UpgradeRolloutOrder))
+	} else {
+		ko.Status.UpgradeRolloutOrder = nil
+	}
 	if resp.DBInstance.VpcSecurityGroups != nil {
-		f79 := []*svcapitypes.VPCSecurityGroupMembership{}
-		for _, f79iter := range resp.DBInstance.VpcSecurityGroups {
-			f79elem := &svcapitypes.VPCSecurityGroupMembership{}
-			if f79iter.Status != nil {
-				f79elem.Status = f79iter.Status
+		f82 := []*svcapitypes.VPCSecurityGroupMembership{}
+		for _, f82iter := range resp.DBInstance.VpcSecurityGroups {
+			f82elem := &svcapitypes.VPCSecurityGroupMembership{}
+			if f82iter.Status != nil {
+				f82elem.Status = f82iter.Status
 			}
-			if f79iter.VpcSecurityGroupId != nil {
-				f79elem.VPCSecurityGroupID = f79iter.VpcSecurityGroupId
+			if f82iter.VpcSecurityGroupId != nil {
+				f82elem.VPCSecurityGroupID = f82iter.VpcSecurityGroupId
 			}
-			f79 = append(f79, f79elem)
+			f82 = append(f82, f82elem)
 		}
-		ko.Status.VPCSecurityGroups = f79
+		ko.Status.VPCSecurityGroups = f82
 	} else {
 		ko.Status.VPCSecurityGroups = nil
 	}
@@ -3171,6 +3216,14 @@ func (rm *resourceManager) newRestoreDBInstanceFromDBSnapshotInput(
 	if r.ko.Spec.AvailabilityZone != nil {
 		res.AvailabilityZone = r.ko.Spec.AvailabilityZone
 	}
+	if r.ko.Spec.BackupRetentionPeriod != nil {
+		backupRetentionPeriodCopy0 := *r.ko.Spec.BackupRetentionPeriod
+		if backupRetentionPeriodCopy0 > math.MaxInt32 || backupRetentionPeriodCopy0 < math.MinInt32 {
+			return nil, fmt.Errorf("error: field BackupRetentionPeriod is of type int32")
+		}
+		backupRetentionPeriodCopy := int32(backupRetentionPeriodCopy0)
+		res.BackupRetentionPeriod = &backupRetentionPeriodCopy
+	}
 	if r.ko.Spec.BackupTarget != nil {
 		res.BackupTarget = r.ko.Spec.BackupTarget
 	}
@@ -3254,18 +3307,18 @@ func (rm *resourceManager) newRestoreDBInstanceFromDBSnapshotInput(
 		res.Port = &portCopy
 	}
 	if r.ko.Spec.ProcessorFeatures != nil {
-		resf27 := []svcsdktypes.ProcessorFeature{}
-		for _, resf27iter := range r.ko.Spec.ProcessorFeatures {
-			resf27elem := &svcsdktypes.ProcessorFeature{}
-			if resf27iter.Name != nil {
-				resf27elem.Name = resf27iter.Name
+		resf28 := []svcsdktypes.ProcessorFeature{}
+		for _, resf28iter := range r.ko.Spec.ProcessorFeatures {
+			resf28elem := &svcsdktypes.ProcessorFeature{}
+			if resf28iter.Name != nil {
+				resf28elem.Name = resf28iter.Name
 			}
-			if resf27iter.Value != nil {
-				resf27elem.Value = resf27iter.Value
+			if resf28iter.Value != nil {
+				resf28elem.Value = resf28iter.Value
 			}
-			resf27 = append(resf27, *resf27elem)
+			resf28 = append(resf28, *resf28elem)
 		}
-		res.ProcessorFeatures = resf27
+		res.ProcessorFeatures = resf28
 	}
 	if r.ko.Spec.PubliclyAccessible != nil {
 		res.PubliclyAccessible = r.ko.Spec.PubliclyAccessible
@@ -3282,18 +3335,18 @@ func (rm *resourceManager) newRestoreDBInstanceFromDBSnapshotInput(
 		res.StorageType = r.ko.Spec.StorageType
 	}
 	if r.ko.Spec.Tags != nil {
-		resf31 := []svcsdktypes.Tag{}
-		for _, resf31iter := range r.ko.Spec.Tags {
-			resf31elem := &svcsdktypes.Tag{}
-			if resf31iter.Key != nil {
-				resf31elem.Key = resf31iter.Key
+		resf32 := []svcsdktypes.Tag{}
+		for _, resf32iter := range r.ko.Spec.Tags {
+			resf32elem := &svcsdktypes.Tag{}
+			if resf32iter.Key != nil {
+				resf32elem.Key = resf32iter.Key
 			}
-			if resf31iter.Value != nil {
-				resf31elem.Value = resf31iter.Value
+			if resf32iter.Value != nil {
+				resf32elem.Value = resf32iter.Value
 			}
-			resf31 = append(resf31, *resf31elem)
+			resf32 = append(resf32, *resf32elem)
 		}
-		res.Tags = resf31
+		res.Tags = resf32
 	}
 	if r.ko.Spec.TDECredentialARN != nil {
 		res.TdeCredentialArn = r.ko.Spec.TDECredentialARN
@@ -3959,6 +4012,11 @@ func (rm *resourceManager) setResourceFromRestoreDBInstanceFromDBSnapshotOutput(
 	} else {
 		r.ko.Spec.StorageEncrypted = nil
 	}
+	if resp.DBInstance.StorageEncryptionType != "" {
+		r.ko.Status.StorageEncryptionType = aws.String(string(resp.DBInstance.StorageEncryptionType))
+	} else {
+		r.ko.Status.StorageEncryptionType = nil
+	}
 	if resp.DBInstance.StorageThroughput != nil {
 		storageThroughputCopy := int64(*resp.DBInstance.StorageThroughput)
 		r.ko.Spec.StorageThroughput = &storageThroughputCopy
@@ -3970,6 +4028,11 @@ func (rm *resourceManager) setResourceFromRestoreDBInstanceFromDBSnapshotOutput(
 	} else {
 		r.ko.Spec.StorageType = nil
 	}
+	if resp.DBInstance.StorageVolumeStatus != nil {
+		r.ko.Status.StorageVolumeStatus = resp.DBInstance.StorageVolumeStatus
+	} else {
+		r.ko.Status.StorageVolumeStatus = nil
+	}
 	if resp.DBInstance.TdeCredentialArn != nil {
 		r.ko.Spec.TDECredentialARN = resp.DBInstance.TdeCredentialArn
 	} else {
@@ -3980,19 +4043,24 @@ func (rm *resourceManager) setResourceFromRestoreDBInstanceFromDBSnapshotOutput(
 	} else {
 		r.ko.Spec.Timezone = nil
 	}
+	if resp.DBInstance.UpgradeRolloutOrder != "" {
+		r.ko.Status.UpgradeRolloutOrder = aws.String(string(resp.DBInstance.UpgradeRolloutOrder))
+	} else {
+		r.ko.Status.UpgradeRolloutOrder = nil
+	}
 	if resp.DBInstance.VpcSecurityGroups != nil {
-		f79 := []*svcapitypes.VPCSecurityGroupMembership{}
-		for _, f79iter := range resp.DBInstance.VpcSecurityGroups {
-			f79elem := &svcapitypes.VPCSecurityGroupMembership{}
-			if f79iter.Status != nil {
-				f79elem.Status = f79iter.Status
+		f82 := []*svcapitypes.VPCSecurityGroupMembership{}
+		for _, f82iter := range resp.DBInstance.VpcSecurityGroups {
+			f82elem := &svcapitypes.VPCSecurityGroupMembership{}
+			if f82iter.Status != nil {
+				f82elem.Status = f82iter.Status
 			}
-			if f79iter.VpcSecurityGroupId != nil {
-				f79elem.VPCSecurityGroupID = f79iter.VpcSecurityGroupId
+			if f82iter.VpcSecurityGroupId != nil {
+				f82elem.VPCSecurityGroupID = f82iter.VpcSecurityGroupId
 			}
-			f79 = append(f79, f79elem)
+			f82 = append(f82, f82elem)
 		}
-		r.ko.Status.VPCSecurityGroups = f79
+		r.ko.Status.VPCSecurityGroups = f82
 	} else {
 		r.ko.Status.VPCSecurityGroups = nil
 	}
@@ -4647,6 +4715,11 @@ func (rm *resourceManager) setResourceFromCreateDBInstanceReadReplicaOutput(
 	} else {
 		r.ko.Spec.StorageEncrypted = nil
 	}
+	if resp.DBInstance.StorageEncryptionType != "" {
+		r.ko.Status.StorageEncryptionType = aws.String(string(resp.DBInstance.StorageEncryptionType))
+	} else {
+		r.ko.Status.StorageEncryptionType = nil
+	}
 	if resp.DBInstance.StorageThroughput != nil {
 		storageThroughputCopy := int64(*resp.DBInstance.StorageThroughput)
 		r.ko.Spec.StorageThroughput = &storageThroughputCopy
@@ -4658,6 +4731,11 @@ func (rm *resourceManager) setResourceFromCreateDBInstanceReadReplicaOutput(
 	} else {
 		r.ko.Spec.StorageType = nil
 	}
+	if resp.DBInstance.StorageVolumeStatus != nil {
+		r.ko.Status.StorageVolumeStatus = resp.DBInstance.StorageVolumeStatus
+	} else {
+		r.ko.Status.StorageVolumeStatus = nil
+	}
 	if resp.DBInstance.TdeCredentialArn != nil {
 		r.ko.Spec.TDECredentialARN = resp.DBInstance.TdeCredentialArn
 	} else {
@@ -4668,19 +4746,24 @@ func (rm *resourceManager) setResourceFromCreateDBInstanceReadReplicaOutput(
 	} else {
 		r.ko.Spec.Timezone = nil
 	}
+	if resp.DBInstance.UpgradeRolloutOrder != "" {
+		r.ko.Status.UpgradeRolloutOrder = aws.String(string(resp.DBInstance.UpgradeRolloutOrder))
+	} else {
+		r.ko.Status.UpgradeRolloutOrder = nil
+	}
 	if resp.DBInstance.VpcSecurityGroups != nil {
-		f79 := []*svcapitypes.VPCSecurityGroupMembership{}
-		for _, f79iter := range resp.DBInstance.VpcSecurityGroups {
-			f79elem := &svcapitypes.VPCSecurityGroupMembership{}
-			if f79iter.Status != nil {
-				f79elem.Status = f79iter.Status
+		f82 := []*svcapitypes.VPCSecurityGroupMembership{}
+		for _, f82iter := range resp.DBInstance.VpcSecurityGroups {
+			f82elem := &svcapitypes.VPCSecurityGroupMembership{}
+			if f82iter.Status != nil {
+				f82elem.Status = f82iter.Status
 			}
-			if f79iter.VpcSecurityGroupId != nil {
-				f79elem.VPCSecurityGroupID = f79iter.VpcSecurityGroupId
+			if f82iter.VpcSecurityGroupId != nil {
+				f82elem.VPCSecurityGroupID = f82iter.VpcSecurityGroupId
 			}
-			f79 = append(f79, f79elem)
+			f82 = append(f82, f82elem)
 		}
-		r.ko.Status.VPCSecurityGroups = f79
+		r.ko.Status.VPCSecurityGroups = f82
 	} else {
 		r.ko.Status.VPCSecurityGroups = nil
 	}

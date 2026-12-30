@@ -2021,23 +2021,6 @@ Subdependencies:
 * `github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding`
 * `github.com/aws/aws-sdk-go-v2/service/internal/presigned-url`
 * `github.com/aws/smithy-go`
-* `github.com/jmespath/go-jmespath`
-
-
-
-
-
-
-
-
-
-
-
-
-
-#### github.com/jmespath/go-jmespath
-
-License Identifier: Apache-2.0
 
 
 

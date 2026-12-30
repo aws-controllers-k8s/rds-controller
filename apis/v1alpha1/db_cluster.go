@@ -53,12 +53,24 @@ type DBClusterSpec struct {
 	// DB cluster during the maintenance window. By default, minor engine upgrades
 	// are applied automatically.
 	//
-	// Valid for Cluster Type: Aurora DB clusters and Multi-AZ DB cluster
+	// Valid for Cluster Type: Aurora DB clusters and Multi-AZ DB cluster.
+	//
+	// For more information about automatic minor version upgrades, see Automatically
+	// upgrading the minor engine version (https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_UpgradeDBInstance.Upgrading.html#USER_UpgradeDBInstance.Upgrading.AutoMinorVersionUpgrades).
 	AutoMinorVersionUpgrade *bool `json:"autoMinorVersionUpgrade,omitempty"`
 	// A list of Availability Zones (AZs) where you specifically want to create
 	// DB instances in the DB cluster.
 	//
-	// For information on AZs, see Availability Zones (https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Concepts.RegionsAndAvailabilityZones.html#Concepts.RegionsAndAvailabilityZones.AvailabilityZones)
+	// For the first three DB instances that you create, RDS distributes each DB
+	// instance to a different AZ that you specify. For additional DB instances
+	// that you create, RDS randomly distributes them to the AZs that you specified.
+	// For example, if you create a DB cluster with one writer instance and three
+	// reader instances, RDS might distribute the writer instance to AZ 1, the first
+	// reader instance to AZ 2, the second reader instance to AZ 3, and the third
+	// reader instance to either AZ 1, AZ 2, or AZ 3.
+	//
+	// For more information, see Availability Zones (https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Concepts.RegionsAndAvailabilityZones.html#Concepts.RegionsAndAvailabilityZones.AvailabilityZones)
+	// and High availability for Aurora DB instances (https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Concepts.AuroraHighAvailability.html#Concepts.AuroraHighAvailability.Instances)
 	// in the Amazon Aurora User Guide.
 	//
 	// Valid for Cluster Type: Aurora DB clusters only
@@ -161,7 +173,7 @@ type DBClusterSpec struct {
 	// parameter to true and the PerformanceInsightsRetentionPeriod parameter to
 	// 465.
 	//
-	// Valid for Cluster Type: Aurora DB clusters only
+	// Valid for Cluster Type: Aurora DB clusters and Multi-AZ DB clusters
 	DatabaseInsightsMode *string `json:"databaseInsightsMode,omitempty"`
 	// The name for your database of up to 64 alphanumeric characters. A database
 	// named postgres is always created. If this parameter is specified, an additional
@@ -198,13 +210,13 @@ type DBClusterSpec struct {
 	//
 	// The following values are valid for each DB engine:
 	//
-	//    * Aurora MySQL - audit | error | general | slowquery
+	//    * Aurora MySQL - audit | error | general | instance | slowquery | iam-db-auth-error
 	//
-	//    * Aurora PostgreSQL - postgresql
+	//    * Aurora PostgreSQL - instance | postgresql | iam-db-auth-error
 	//
-	//    * RDS for MySQL - error | general | slowquery
+	//    * RDS for MySQL - error | general | slowquery | iam-db-auth-error
 	//
-	//    * RDS for PostgreSQL - postgresql | upgrade
+	//    * RDS for PostgreSQL - postgresql | upgrade | iam-db-auth-error
 	//
 	// For more information about exporting CloudWatch Logs for Amazon RDS, see
 	// Publishing Database Logs to Amazon CloudWatch Logs (https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_LogAccess.html#USER_LogAccess.Procedural.UploadtoCloudWatch)
@@ -336,6 +348,8 @@ type DBClusterSpec struct {
 	// in the new global database cluster.
 	//
 	// Valid for Cluster Type: Aurora DB clusters only
+	//
+	// Regex Pattern: `^[A-Za-z][0-9A-Za-z-:._]*$`
 	GlobalClusterIdentifier *string `json:"globalClusterIdentifier,omitempty"`
 	// The amount of Provisioned IOPS (input/output operations per second) to be
 	// initially allocated for each DB instance in the Multi-AZ DB cluster.
@@ -611,39 +625,28 @@ type DBClusterSpec struct {
 	PreferredMaintenanceWindow *string `json:"preferredMaintenanceWindow,omitempty"`
 	// Specifies whether the DB cluster is publicly accessible.
 	//
+	// Valid for Cluster Type: Multi-AZ DB clusters only
+	//
 	// When the DB cluster is publicly accessible and you connect from outside of
-	// the DB cluster's virtual private cloud (VPC), its Domain Name System (DNS)
+	// the DB cluster's virtual private cloud (VPC), its domain name system (DNS)
 	// endpoint resolves to the public IP address. When you connect from within
 	// the same VPC as the DB cluster, the endpoint resolves to the private IP address.
-	// Access to the DB cluster is ultimately controlled by the security group it
-	// uses. That public access isn't permitted if the security group assigned to
-	// the DB cluster doesn't permit it.
+	// Access to the DB cluster is controlled by its security group settings.
 	//
 	// When the DB cluster isn't publicly accessible, it is an internal DB cluster
 	// with a DNS name that resolves to a private IP address.
 	//
-	// Valid for Cluster Type: Multi-AZ DB clusters only
+	// The default behavior when PubliclyAccessible is not specified depends on
+	// whether a DBSubnetGroup is specified.
 	//
-	// Default: The default behavior varies depending on whether DBSubnetGroupName
-	// is specified.
+	// If DBSubnetGroup isn't specified, PubliclyAccessible defaults to true.
 	//
-	// If DBSubnetGroupName isn't specified, and PubliclyAccessible isn't specified,
-	// the following applies:
+	// If DBSubnetGroup is specified, PubliclyAccessible defaults to false unless
+	// the value of DBSubnetGroup is default, in which case PubliclyAccessible defaults
+	// to true.
 	//
-	//    * If the default VPC in the target Region doesn’t have an internet gateway
-	//    attached to it, the DB cluster is private.
-	//
-	//    * If the default VPC in the target Region has an internet gateway attached
-	//    to it, the DB cluster is public.
-	//
-	// If DBSubnetGroupName is specified, and PubliclyAccessible isn't specified,
-	// the following applies:
-	//
-	//    * If the subnets are part of a VPC that doesn’t have an internet gateway
-	//    attached to it, the DB cluster is private.
-	//
-	//    * If the subnets are part of a VPC that has an internet gateway attached
-	//    to it, the DB cluster is public.
+	// If PubliclyAccessible is true and the VPC that the DBSubnetGroup is in doesn't
+	// have an internet gateway attached to it, Amazon RDS returns an error.
 	PubliclyAccessible *bool `json:"publiclyAccessible,omitempty"`
 	// The Amazon Resource Name (ARN) of the source DB instance or DB cluster if
 	// this DB cluster is created as a read replica.
@@ -764,6 +767,12 @@ type DBClusterSpec struct {
 	// Valid for Cluster Type: Aurora DB clusters and Multi-AZ DB clusters
 	VPCSecurityGroupIDs  []*string                                  `json:"vpcSecurityGroupIDs,omitempty"`
 	VPCSecurityGroupRefs []*ackv1alpha1.AWSResourceReferenceWrapper `json:"vpcSecurityGroupRefs,omitempty"`
+	// Specifies to create an Aurora DB Cluster with express configuration in seconds.
+	// Express configuration provides a cluster with a writer instance and feature
+	// specific values set to all other input parameters of this API.
+	//
+	// Valid for Cluster Type: Aurora DB clusters
+	WithExpressConfiguration *bool `json:"withExpressConfiguration,omitempty"`
 }
 
 // DBClusterStatus defines the observed state of DBCluster
@@ -818,7 +827,17 @@ type DBClusterStatus struct {
 	// in the Amazon Aurora User Guide.
 	// +kubebuilder:validation:Optional
 	Capacity *int64 `json:"capacity,omitempty"`
-	// The ID of the clone group with which the DB cluster is associated.
+	// The ID of the clone group with which the DB cluster is associated. For newly
+	// created clusters, the ID is typically null.
+	//
+	// If you clone a DB cluster when the ID is null, the operation populates the
+	// ID value for the source cluster and the clone because both clusters become
+	// part of the same clone group. Even if you delete the clone cluster, the clone
+	// group ID remains for the lifetime of the source cluster to show that it was
+	// used in a cloning operation.
+	//
+	// For PITR, the clone group ID is inherited from the source cluster. For snapshot
+	// restore operations, the clone group ID isn't inherited from the source cluster.
 	// +kubebuilder:validation:Optional
 	CloneGroupID *string `json:"cloneGroupID,omitempty"`
 	// The time when the DB cluster was created, in Universal Coordinated Time (UTC).
@@ -897,6 +916,13 @@ type DBClusterStatus struct {
 	// Management (IAM) accounts to database accounts is enabled.
 	// +kubebuilder:validation:Optional
 	IAMDatabaseAuthenticationEnabled *bool `json:"iamDatabaseAuthenticationEnabled,omitempty"`
+	// Indicates whether the DB cluster has internet-based connectivity enabled
+	// through an internet access gateway.
+	//
+	// This setting is applicable only for Aurora PostgreSQL clusters created through
+	// express configuration.
+	// +kubebuilder:validation:Optional
+	InternetAccessGatewayEnabled *bool `json:"internetAccessGatewayEnabled,omitempty"`
 	// The latest time to which a database can be restored with point-in-time restore.
 	// +kubebuilder:validation:Optional
 	LatestRestorableTime *metav1.Time `json:"latestRestorableTime,omitempty"`
@@ -943,11 +969,43 @@ type DBClusterStatus struct {
 	// then reconnect to the reader endpoint.
 	// +kubebuilder:validation:Optional
 	ReaderEndpoint *string `json:"readerEndpoint,omitempty"`
+	// The version of the Aurora Serverless V2 platform used by the DB cluster.
+	// For more information, see Using Aurora Serverless v2 (https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2.html)
+	// in the Amazon Aurora User Guide.
+	// +kubebuilder:validation:Optional
+	ServerlessV2PlatformVersion *string `json:"serverlessV2PlatformVersion,omitempty"`
 	// The current state of this DB cluster.
 	// +kubebuilder:validation:Optional
 	Status *string `json:"status,omitempty"`
+	// The type of encryption used to protect data at rest in the DB cluster. Possible
+	// values:
+	//
+	//    * none - The DB cluster is not encrypted.
+	//
+	//    * sse-rds - The DB cluster is encrypted using an Amazon Web Services owned
+	//    KMS key.
+	//
+	//    * sse-kms - The DB cluster is encrypted using a customer managed KMS key
+	//    or Amazon Web Services managed KMS key.
+	// +kubebuilder:validation:Optional
+	StorageEncryptionType *string `json:"storageEncryptionType,omitempty"`
 	// +kubebuilder:validation:Optional
 	TagList []*Tag `json:"tagList,omitempty"`
+	// This data type represents the order in which the clusters are upgraded.
+	//
+	//    * [first] - Typically used for development or testing environments.
+	//
+	//    * [second] - Default order for resources not specifically configured.
+	//
+	//    * [last] - Usually reserved for production environments.
+	// +kubebuilder:validation:Optional
+	UpgradeRolloutOrder *string `json:"upgradeRolloutOrder,omitempty"`
+	// Indicates whether the DB cluster uses VPC-based networking.
+	//
+	// This setting is applicable only for Aurora PostgreSQL clusters created through
+	// express configuration.
+	// +kubebuilder:validation:Optional
+	VPCNetworkingEnabled *bool `json:"vpcNetworkingEnabled,omitempty"`
 	// The list of VPC security groups that the DB cluster belongs to.
 	// +kubebuilder:validation:Optional
 	VPCSecurityGroups []*VPCSecurityGroupMembership `json:"vpcSecurityGroups,omitempty"`

@@ -131,6 +131,21 @@ const (
 	DatabaseInsightsMode_standard DatabaseInsightsMode = "standard"
 )
 
+type DefaultAuthScheme string
+
+const (
+	DefaultAuthScheme_IAM_AUTH DefaultAuthScheme = "IAM_AUTH"
+	DefaultAuthScheme_NONE     DefaultAuthScheme = "NONE"
+)
+
+type EndpointNetworkType string
+
+const (
+	EndpointNetworkType_DUAL EndpointNetworkType = "DUAL"
+	EndpointNetworkType_IPV4 EndpointNetworkType = "IPV4"
+	EndpointNetworkType_IPV6 EndpointNetworkType = "IPV6"
+)
+
 type EngineFamily string
 
 const (
@@ -181,6 +196,13 @@ const (
 	IntegrationStatus_syncing         IntegrationStatus = "syncing"
 )
 
+type LifecycleSupportName string
+
+const (
+	LifecycleSupportName_open_source_rds_extended_support LifecycleSupportName = "open-source-rds-extended-support"
+	LifecycleSupportName_open_source_rds_standard_support LifecycleSupportName = "open-source-rds-standard-support"
+)
+
 type LimitlessDatabaseStatus string
 
 const (
@@ -204,6 +226,13 @@ const (
 	LocalWriteForwardingStatus_requested LocalWriteForwardingStatus = "requested"
 )
 
+type MasterUserAuthenticationType string
+
+const (
+	MasterUserAuthenticationType_iam_db_auth MasterUserAuthenticationType = "iam-db-auth"
+	MasterUserAuthenticationType_password    MasterUserAuthenticationType = "password"
+)
+
 type ReplicaMode string
 
 const (
@@ -222,7 +251,24 @@ const (
 	SourceType_db_parameter_group    SourceType = "db-parameter-group"
 	SourceType_db_proxy              SourceType = "db-proxy"
 	SourceType_db_security_group     SourceType = "db-security-group"
+	SourceType_db_shard_group        SourceType = "db-shard-group"
 	SourceType_db_snapshot           SourceType = "db-snapshot"
+	SourceType_zero_etl              SourceType = "zero-etl"
+)
+
+type StorageEncryptionType string
+
+const (
+	StorageEncryptionType_none    StorageEncryptionType = "none"
+	StorageEncryptionType_sse_kms StorageEncryptionType = "sse-kms"
+	StorageEncryptionType_sse_rds StorageEncryptionType = "sse-rds"
+)
+
+type TargetConnectionNetworkType string
+
+const (
+	TargetConnectionNetworkType_IPV4 TargetConnectionNetworkType = "IPV4"
+	TargetConnectionNetworkType_IPV6 TargetConnectionNetworkType = "IPV6"
 )
 
 type TargetHealthReason string
@@ -232,6 +278,7 @@ const (
 	TargetHealthReason_CONNECTION_FAILED         TargetHealthReason = "CONNECTION_FAILED"
 	TargetHealthReason_INVALID_REPLICATION_STATE TargetHealthReason = "INVALID_REPLICATION_STATE"
 	TargetHealthReason_PENDING_PROXY_CAPACITY    TargetHealthReason = "PENDING_PROXY_CAPACITY"
+	TargetHealthReason_PROMOTED                  TargetHealthReason = "PROMOTED"
 	TargetHealthReason_UNREACHABLE               TargetHealthReason = "UNREACHABLE"
 )
 
@@ -249,6 +296,7 @@ const (
 	TargetState_AVAILABLE   TargetState = "AVAILABLE"
 	TargetState_REGISTERING TargetState = "REGISTERING"
 	TargetState_UNAVAILABLE TargetState = "UNAVAILABLE"
+	TargetState_UNUSED      TargetState = "UNUSED"
 )
 
 type TargetType string
@@ -257,6 +305,14 @@ const (
 	TargetType_RDS_INSTANCE            TargetType = "RDS_INSTANCE"
 	TargetType_RDS_SERVERLESS_ENDPOINT TargetType = "RDS_SERVERLESS_ENDPOINT"
 	TargetType_TRACKED_CLUSTER         TargetType = "TRACKED_CLUSTER"
+)
+
+type UpgradeRolloutOrder string
+
+const (
+	UpgradeRolloutOrder_first  UpgradeRolloutOrder = "first"
+	UpgradeRolloutOrder_last   UpgradeRolloutOrder = "last"
+	UpgradeRolloutOrder_second UpgradeRolloutOrder = "second"
 )
 
 type WriteForwardingStatus string
