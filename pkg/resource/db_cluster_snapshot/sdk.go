@@ -102,6 +102,12 @@ func (rm *resourceManager) sdkFind(
 		} else {
 			ko.Status.AvailabilityZones = nil
 		}
+		if elem.BackupRetentionPeriod != nil {
+			backupRetentionPeriodCopy := int64(*elem.BackupRetentionPeriod)
+			ko.Status.BackupRetentionPeriod = &backupRetentionPeriodCopy
+		} else {
+			ko.Status.BackupRetentionPeriod = nil
+		}
 		if elem.ClusterCreateTime != nil {
 			ko.Status.ClusterCreateTime = &metav1.Time{*elem.ClusterCreateTime}
 		} else {
@@ -176,6 +182,11 @@ func (rm *resourceManager) sdkFind(
 		} else {
 			ko.Status.Port = nil
 		}
+		if elem.PreferredBackupWindow != nil {
+			ko.Status.PreferredBackupWindow = elem.PreferredBackupWindow
+		} else {
+			ko.Status.PreferredBackupWindow = nil
+		}
 		if elem.SnapshotCreateTime != nil {
 			ko.Status.SnapshotCreateTime = &metav1.Time{*elem.SnapshotCreateTime}
 		} else {
@@ -201,19 +212,24 @@ func (rm *resourceManager) sdkFind(
 		} else {
 			ko.Status.StorageEncrypted = nil
 		}
+		if elem.StorageEncryptionType != "" {
+			ko.Status.StorageEncryptionType = aws.String(string(elem.StorageEncryptionType))
+		} else {
+			ko.Status.StorageEncryptionType = nil
+		}
 		if elem.TagList != nil {
-			f21 := []*svcapitypes.Tag{}
-			for _, f21iter := range elem.TagList {
-				f21elem := &svcapitypes.Tag{}
-				if f21iter.Key != nil {
-					f21elem.Key = f21iter.Key
+			f24 := []*svcapitypes.Tag{}
+			for _, f24iter := range elem.TagList {
+				f24elem := &svcapitypes.Tag{}
+				if f24iter.Key != nil {
+					f24elem.Key = f24iter.Key
 				}
-				if f21iter.Value != nil {
-					f21elem.Value = f21iter.Value
+				if f24iter.Value != nil {
+					f24elem.Value = f24iter.Value
 				}
-				f21 = append(f21, f21elem)
+				f24 = append(f24, f24elem)
 			}
-			ko.Status.TagList = f21
+			ko.Status.TagList = f24
 		} else {
 			ko.Status.TagList = nil
 		}
@@ -315,6 +331,12 @@ func (rm *resourceManager) sdkCreate(
 	} else {
 		ko.Status.AvailabilityZones = nil
 	}
+	if resp.DBClusterSnapshot.BackupRetentionPeriod != nil {
+		backupRetentionPeriodCopy := int64(*resp.DBClusterSnapshot.BackupRetentionPeriod)
+		ko.Status.BackupRetentionPeriod = &backupRetentionPeriodCopy
+	} else {
+		ko.Status.BackupRetentionPeriod = nil
+	}
 	if resp.DBClusterSnapshot.ClusterCreateTime != nil {
 		ko.Status.ClusterCreateTime = &metav1.Time{*resp.DBClusterSnapshot.ClusterCreateTime}
 	} else {
@@ -389,6 +411,11 @@ func (rm *resourceManager) sdkCreate(
 	} else {
 		ko.Status.Port = nil
 	}
+	if resp.DBClusterSnapshot.PreferredBackupWindow != nil {
+		ko.Status.PreferredBackupWindow = resp.DBClusterSnapshot.PreferredBackupWindow
+	} else {
+		ko.Status.PreferredBackupWindow = nil
+	}
 	if resp.DBClusterSnapshot.SnapshotCreateTime != nil {
 		ko.Status.SnapshotCreateTime = &metav1.Time{*resp.DBClusterSnapshot.SnapshotCreateTime}
 	} else {
@@ -414,19 +441,24 @@ func (rm *resourceManager) sdkCreate(
 	} else {
 		ko.Status.StorageEncrypted = nil
 	}
+	if resp.DBClusterSnapshot.StorageEncryptionType != "" {
+		ko.Status.StorageEncryptionType = aws.String(string(resp.DBClusterSnapshot.StorageEncryptionType))
+	} else {
+		ko.Status.StorageEncryptionType = nil
+	}
 	if resp.DBClusterSnapshot.TagList != nil {
-		f21 := []*svcapitypes.Tag{}
-		for _, f21iter := range resp.DBClusterSnapshot.TagList {
-			f21elem := &svcapitypes.Tag{}
-			if f21iter.Key != nil {
-				f21elem.Key = f21iter.Key
+		f24 := []*svcapitypes.Tag{}
+		for _, f24iter := range resp.DBClusterSnapshot.TagList {
+			f24elem := &svcapitypes.Tag{}
+			if f24iter.Key != nil {
+				f24elem.Key = f24iter.Key
 			}
-			if f21iter.Value != nil {
-				f21elem.Value = f21iter.Value
+			if f24iter.Value != nil {
+				f24elem.Value = f24iter.Value
 			}
-			f21 = append(f21, f21elem)
+			f24 = append(f24, f24elem)
 		}
-		ko.Status.TagList = f21
+		ko.Status.TagList = f24
 	} else {
 		ko.Status.TagList = nil
 	}

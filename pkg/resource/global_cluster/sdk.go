@@ -180,19 +180,24 @@ func (rm *resourceManager) sdkFind(
 		} else {
 			ko.Spec.StorageEncrypted = nil
 		}
+		if elem.StorageEncryptionType != "" {
+			ko.Status.StorageEncryptionType = aws.String(string(elem.StorageEncryptionType))
+		} else {
+			ko.Status.StorageEncryptionType = nil
+		}
 		if elem.TagList != nil {
-			f12 := []*svcapitypes.Tag{}
-			for _, f12iter := range elem.TagList {
-				f12elem := &svcapitypes.Tag{}
-				if f12iter.Key != nil {
-					f12elem.Key = f12iter.Key
+			f13 := []*svcapitypes.Tag{}
+			for _, f13iter := range elem.TagList {
+				f13elem := &svcapitypes.Tag{}
+				if f13iter.Key != nil {
+					f13elem.Key = f13iter.Key
 				}
-				if f12iter.Value != nil {
-					f12elem.Value = f12iter.Value
+				if f13iter.Value != nil {
+					f13elem.Value = f13iter.Value
 				}
-				f12 = append(f12, f12elem)
+				f13 = append(f13, f13elem)
 			}
-			ko.Spec.Tags = f12
+			ko.Spec.Tags = f13
 		} else {
 			ko.Spec.Tags = nil
 		}
@@ -347,19 +352,24 @@ func (rm *resourceManager) sdkCreate(
 	} else {
 		ko.Spec.StorageEncrypted = nil
 	}
+	if resp.GlobalCluster.StorageEncryptionType != "" {
+		ko.Status.StorageEncryptionType = aws.String(string(resp.GlobalCluster.StorageEncryptionType))
+	} else {
+		ko.Status.StorageEncryptionType = nil
+	}
 	if resp.GlobalCluster.TagList != nil {
-		f12 := []*svcapitypes.Tag{}
-		for _, f12iter := range resp.GlobalCluster.TagList {
-			f12elem := &svcapitypes.Tag{}
-			if f12iter.Key != nil {
-				f12elem.Key = f12iter.Key
+		f13 := []*svcapitypes.Tag{}
+		for _, f13iter := range resp.GlobalCluster.TagList {
+			f13elem := &svcapitypes.Tag{}
+			if f13iter.Key != nil {
+				f13elem.Key = f13iter.Key
 			}
-			if f12iter.Value != nil {
-				f12elem.Value = f12iter.Value
+			if f13iter.Value != nil {
+				f13elem.Value = f13iter.Value
 			}
-			f12 = append(f12, f12elem)
+			f13 = append(f13, f13elem)
 		}
-		ko.Spec.Tags = f12
+		ko.Spec.Tags = f13
 	} else {
 		ko.Spec.Tags = nil
 	}
@@ -555,6 +565,11 @@ func (rm *resourceManager) sdkUpdate(
 		ko.Spec.StorageEncrypted = resp.GlobalCluster.StorageEncrypted
 	} else {
 		ko.Spec.StorageEncrypted = nil
+	}
+	if resp.GlobalCluster.StorageEncryptionType != "" {
+		ko.Status.StorageEncryptionType = aws.String(string(resp.GlobalCluster.StorageEncryptionType))
+	} else {
+		ko.Status.StorageEncryptionType = nil
 	}
 
 	rm.setStatusDefaults(ko)

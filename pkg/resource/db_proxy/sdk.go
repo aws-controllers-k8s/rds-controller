@@ -142,10 +142,20 @@ func (rm *resourceManager) sdkFind(
 		} else {
 			ko.Spec.DebugLogging = nil
 		}
+		if elem.DefaultAuthScheme != nil {
+			ko.Spec.DefaultAuthScheme = elem.DefaultAuthScheme
+		} else {
+			ko.Spec.DefaultAuthScheme = nil
+		}
 		if elem.Endpoint != nil {
 			ko.Status.Endpoint = elem.Endpoint
 		} else {
 			ko.Status.Endpoint = nil
+		}
+		if elem.EndpointNetworkType != "" {
+			ko.Spec.EndpointNetworkType = aws.String(string(elem.EndpointNetworkType))
+		} else {
+			ko.Spec.EndpointNetworkType = nil
 		}
 		if elem.EngineFamily != nil {
 			ko.Spec.EngineFamily = elem.EngineFamily
@@ -172,6 +182,11 @@ func (rm *resourceManager) sdkFind(
 			ko.Status.Status = aws.String(string(elem.Status))
 		} else {
 			ko.Status.Status = nil
+		}
+		if elem.TargetConnectionNetworkType != "" {
+			ko.Spec.TargetConnectionNetworkType = aws.String(string(elem.TargetConnectionNetworkType))
+		} else {
+			ko.Spec.TargetConnectionNetworkType = nil
 		}
 		if elem.UpdatedDate != nil {
 			ko.Status.UpdatedDate = &metav1.Time{*elem.UpdatedDate}
@@ -320,10 +335,20 @@ func (rm *resourceManager) sdkCreate(
 	} else {
 		ko.Spec.DebugLogging = nil
 	}
+	if resp.DBProxy.DefaultAuthScheme != nil {
+		ko.Spec.DefaultAuthScheme = resp.DBProxy.DefaultAuthScheme
+	} else {
+		ko.Spec.DefaultAuthScheme = nil
+	}
 	if resp.DBProxy.Endpoint != nil {
 		ko.Status.Endpoint = resp.DBProxy.Endpoint
 	} else {
 		ko.Status.Endpoint = nil
+	}
+	if resp.DBProxy.EndpointNetworkType != "" {
+		ko.Spec.EndpointNetworkType = aws.String(string(resp.DBProxy.EndpointNetworkType))
+	} else {
+		ko.Spec.EndpointNetworkType = nil
 	}
 	if resp.DBProxy.EngineFamily != nil {
 		ko.Spec.EngineFamily = resp.DBProxy.EngineFamily
@@ -350,6 +375,11 @@ func (rm *resourceManager) sdkCreate(
 		ko.Status.Status = aws.String(string(resp.DBProxy.Status))
 	} else {
 		ko.Status.Status = nil
+	}
+	if resp.DBProxy.TargetConnectionNetworkType != "" {
+		ko.Spec.TargetConnectionNetworkType = aws.String(string(resp.DBProxy.TargetConnectionNetworkType))
+	} else {
+		ko.Spec.TargetConnectionNetworkType = nil
 	}
 	if resp.DBProxy.UpdatedDate != nil {
 		ko.Status.UpdatedDate = &metav1.Time{*resp.DBProxy.UpdatedDate}
@@ -439,6 +469,12 @@ func (rm *resourceManager) newCreateRequestPayload(
 	if r.ko.Spec.DebugLogging != nil {
 		res.DebugLogging = r.ko.Spec.DebugLogging
 	}
+	if r.ko.Spec.DefaultAuthScheme != nil {
+		res.DefaultAuthScheme = svcsdktypes.DefaultAuthScheme(*r.ko.Spec.DefaultAuthScheme)
+	}
+	if r.ko.Spec.EndpointNetworkType != nil {
+		res.EndpointNetworkType = svcsdktypes.EndpointNetworkType(*r.ko.Spec.EndpointNetworkType)
+	}
 	if r.ko.Spec.EngineFamily != nil {
 		res.EngineFamily = svcsdktypes.EngineFamily(*r.ko.Spec.EngineFamily)
 	}
@@ -457,18 +493,21 @@ func (rm *resourceManager) newCreateRequestPayload(
 		res.RoleArn = r.ko.Spec.RoleARN
 	}
 	if r.ko.Spec.Tags != nil {
-		f7 := []svcsdktypes.Tag{}
-		for _, f7iter := range r.ko.Spec.Tags {
-			f7elem := &svcsdktypes.Tag{}
-			if f7iter.Key != nil {
-				f7elem.Key = f7iter.Key
+		f9 := []svcsdktypes.Tag{}
+		for _, f9iter := range r.ko.Spec.Tags {
+			f9elem := &svcsdktypes.Tag{}
+			if f9iter.Key != nil {
+				f9elem.Key = f9iter.Key
 			}
-			if f7iter.Value != nil {
-				f7elem.Value = f7iter.Value
+			if f9iter.Value != nil {
+				f9elem.Value = f9iter.Value
 			}
-			f7 = append(f7, *f7elem)
+			f9 = append(f9, *f9elem)
 		}
-		res.Tags = f7
+		res.Tags = f9
+	}
+	if r.ko.Spec.TargetConnectionNetworkType != nil {
+		res.TargetConnectionNetworkType = svcsdktypes.TargetConnectionNetworkType(*r.ko.Spec.TargetConnectionNetworkType)
 	}
 	if r.ko.Spec.VPCSecurityGroupIDs != nil {
 		res.VpcSecurityGroupIds = aws.ToStringSlice(r.ko.Spec.VPCSecurityGroupIDs)
@@ -528,6 +567,7 @@ func (rm *resourceManager) sdkUpdate(
 	if err != nil {
 		return nil, err
 	}
+	setEmptyAuthForIAMAuth(desired, latest, input)
 
 	var resp *svcsdk.ModifyDBProxyOutput
 	_ = resp
@@ -590,10 +630,20 @@ func (rm *resourceManager) sdkUpdate(
 	} else {
 		ko.Spec.DebugLogging = nil
 	}
+	if resp.DBProxy.DefaultAuthScheme != nil {
+		ko.Spec.DefaultAuthScheme = resp.DBProxy.DefaultAuthScheme
+	} else {
+		ko.Spec.DefaultAuthScheme = nil
+	}
 	if resp.DBProxy.Endpoint != nil {
 		ko.Status.Endpoint = resp.DBProxy.Endpoint
 	} else {
 		ko.Status.Endpoint = nil
+	}
+	if resp.DBProxy.EndpointNetworkType != "" {
+		ko.Spec.EndpointNetworkType = aws.String(string(resp.DBProxy.EndpointNetworkType))
+	} else {
+		ko.Spec.EndpointNetworkType = nil
 	}
 	if resp.DBProxy.EngineFamily != nil {
 		ko.Spec.EngineFamily = resp.DBProxy.EngineFamily
@@ -620,6 +670,11 @@ func (rm *resourceManager) sdkUpdate(
 		ko.Status.Status = aws.String(string(resp.DBProxy.Status))
 	} else {
 		ko.Status.Status = nil
+	}
+	if resp.DBProxy.TargetConnectionNetworkType != "" {
+		ko.Spec.TargetConnectionNetworkType = aws.String(string(resp.DBProxy.TargetConnectionNetworkType))
+	} else {
+		ko.Spec.TargetConnectionNetworkType = nil
 	}
 	if resp.DBProxy.UpdatedDate != nil {
 		ko.Status.UpdatedDate = &metav1.Time{*resp.DBProxy.UpdatedDate}
@@ -694,6 +749,9 @@ func (rm *resourceManager) newUpdateRequestPayload(
 	}
 	if r.ko.Spec.DebugLogging != nil {
 		res.DebugLogging = r.ko.Spec.DebugLogging
+	}
+	if r.ko.Spec.DefaultAuthScheme != nil {
+		res.DefaultAuthScheme = svcsdktypes.DefaultAuthScheme(*r.ko.Spec.DefaultAuthScheme)
 	}
 	if r.ko.Spec.IdleClientTimeout != nil {
 		idleClientTimeoutCopy0 := *r.ko.Spec.IdleClientTimeout

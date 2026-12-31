@@ -28,16 +28,40 @@ import (
 type DBProxySpec struct {
 
 	// The authorization mechanism that the proxy uses.
-	// +kubebuilder:validation:Required
-	Auth []*UserAuthConfig `json:"auth"`
-	// Specifies whether the proxy includes detailed information about SQL statements
-	// in its logs. This information helps you to debug issues involving SQL behavior
-	// or the performance and scalability of the proxy connections. The debug information
-	// includes the text of SQL statements that you submit through the proxy. Thus,
-	// only enable this setting when needed for debugging, and only when you have
-	// security measures in place to safeguard any sensitive information that appears
-	// in the logs.
+	Auth []*UserAuthConfig `json:"auth,omitempty"`
+	// Specifies whether the proxy logs detailed connection and query information.
+	// When you enable DebugLogging, the proxy captures connection details and connection
+	// pool behavior from your queries. Debug logging increases CloudWatch costs
+	// and can impact proxy performance. Enable this option only when you need to
+	// troubleshoot connection or performance issues.
 	DebugLogging *bool `json:"debugLogging,omitempty"`
+	// The default authentication scheme that the proxy uses for client connections
+	// to the proxy and connections from the proxy to the underlying database. Valid
+	// values are NONE and IAM_AUTH. When set to IAM_AUTH, the proxy uses end-to-end
+	// IAM authentication to connect to the database. If you don't specify DefaultAuthScheme
+	// or specify this parameter as NONE, you must specify the Auth option.
+	DefaultAuthScheme *string `json:"defaultAuthScheme,omitempty"`
+	// The network type of the DB proxy endpoint. The network type determines the
+	// IP version that the proxy endpoint supports.
+	//
+	// Valid values:
+	//
+	//    * IPV4 - The proxy endpoint supports IPv4 only.
+	//
+	//    * IPV6 - The proxy endpoint supports IPv6 only.
+	//
+	//    * DUAL - The proxy endpoint supports both IPv4 and IPv6.
+	//
+	// Default: IPV4
+	//
+	// Constraints:
+	//
+	//    * If you specify IPV6 or DUAL, the VPC and all subnets must have an IPv6
+	//    CIDR block.
+	//
+	//    * If you specify IPV6 or DUAL, the VPC tenancy cannot be dedicated.
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="Value is immutable once set"
+	EndpointNetworkType *string `json:"endpointNetworkType,omitempty"`
 	// The kinds of databases that the proxy can connect to. This value determines
 	// which database network protocol the proxy recognizes when it interprets network
 	// traffic to and from the database. For Aurora MySQL, RDS for MariaDB, and
@@ -55,6 +79,8 @@ type DBProxySpec struct {
 	// Region. An identifier must begin with a letter and must contain only ASCII
 	// letters, digits, and hyphens; it can't end with a hyphen or contain two consecutive
 	// hyphens.
+	//
+	// Regex Pattern: `^[a-zA-Z](?:-?[a-zA-Z0-9]+)*$`
 	// +kubebuilder:validation:Required
 	Name *string `json:"name"`
 	// Specifies whether Transport Layer Security (TLS) encryption is required for
@@ -68,6 +94,27 @@ type DBProxySpec struct {
 	// An optional set of key-value pairs to associate arbitrary data of your choosing
 	// with the proxy.
 	Tags []*Tag `json:"tags,omitempty"`
+	// The network type that the proxy uses to connect to the target database. The
+	// network type determines the IP version that the proxy uses for connections
+	// to the database.
+	//
+	// Valid values:
+	//
+	//    * IPV4 - The proxy connects to the database using IPv4 only.
+	//
+	//    * IPV6 - The proxy connects to the database using IPv6 only.
+	//
+	// Default: IPV4
+	//
+	// Constraints:
+	//
+	//    * If you specify IPV6, the database must support dual-stack mode. RDS
+	//    doesn't support IPv6-only databases.
+	//
+	//    * All targets registered with the proxy must be compatible with the specified
+	//    network type.
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="Value is immutable once set"
+	TargetConnectionNetworkType *string `json:"targetConnectionNetworkType,omitempty"`
 	// One or more VPC security group IDs to associate with the new proxy.
 	VPCSecurityGroupIDs  []*string                                  `json:"vpcSecurityGroupIDs,omitempty"`
 	VPCSecurityGroupRefs []*ackv1alpha1.AWSResourceReferenceWrapper `json:"vpcSecurityGroupRefs,omitempty"`

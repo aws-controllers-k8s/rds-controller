@@ -56,6 +56,8 @@ type GlobalClusterSpec struct {
 	EngineVersion *string `json:"engineVersion,omitempty"`
 	// The cluster identifier for this global database cluster. This parameter is
 	// stored as a lowercase string.
+	//
+	// Regex Pattern: `^[A-Za-z][0-9A-Za-z-:._]*$`
 	GlobalClusterIdentifier *string `json:"globalClusterIdentifier,omitempty"`
 	// The Amazon Resource Name (ARN) to use as the primary cluster of the global
 	// database.
@@ -98,7 +100,7 @@ type GlobalClusterStatus struct {
 	// resource
 	// +kubebuilder:validation:Optional
 	Conditions []*ackv1alpha1.Condition `json:"conditions"`
-	// The life cycle type for the global cluster.
+	// The lifecycle type for the global cluster.
 	//
 	// For more information, see CreateGlobalCluster.
 	// +kubebuilder:validation:Optional
@@ -112,15 +114,27 @@ type GlobalClusterStatus struct {
 	// The list of primary and secondary clusters within the global database cluster.
 	// +kubebuilder:validation:Optional
 	GlobalClusterMembers []*GlobalClusterMember `json:"globalClusterMembers,omitempty"`
-	// The Amazon Web Services Region-unique, immutable identifier for the global
-	// database cluster. This identifier is found in Amazon Web Services CloudTrail
-	// log entries whenever the Amazon Web Services KMS key for the DB cluster is
-	// accessed.
+	// The Amazon Web Services partition (https://docs.aws.amazon.com/glossary/latest/reference/glos-chap.html?id=docs_gateway#partition)-unique,
+	// immutable identifier for the global database cluster. This identifier is
+	// found in Amazon Web Services CloudTrail log entries whenever the Amazon Web
+	// Services KMS key for the DB cluster is accessed.
 	// +kubebuilder:validation:Optional
 	GlobalClusterResourceID *string `json:"globalClusterResourceID,omitempty"`
 	// Specifies the current state of this global database cluster.
 	// +kubebuilder:validation:Optional
 	Status *string `json:"status,omitempty"`
+	// The type of encryption used to protect data at rest in the global database
+	// cluster. Possible values:
+	//
+	//    * none - The global database cluster is not encrypted.
+	//
+	//    * sse-rds - The global database cluster is encrypted using an Amazon Web
+	//    Services owned KMS key.
+	//
+	//    * sse-kms - The global database cluster is encrypted using a customer
+	//    managed KMS key or Amazon Web Services managed KMS key.
+	// +kubebuilder:validation:Optional
+	StorageEncryptionType *string `json:"storageEncryptionType,omitempty"`
 }
 
 // GlobalCluster is the Schema for the GlobalClusters API

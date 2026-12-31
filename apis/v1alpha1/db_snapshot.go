@@ -65,6 +65,10 @@ type DBSnapshotStatus struct {
 	// resource
 	// +kubebuilder:validation:Optional
 	Conditions []*ackv1alpha1.Condition `json:"conditions"`
+	// The additional storage volumes associated with the DB snapshot. RDS supports
+	// additional storage volumes for RDS for Oracle and RDS for SQL Server.
+	// +kubebuilder:validation:Optional
+	AdditionalStorageVolumes []*AdditionalStorageVolume `json:"additionalStorageVolumes,omitempty"`
 	// Specifies the allocated storage size in gibibytes (GiB).
 	// +kubebuilder:validation:Optional
 	AllocatedStorage *int64 `json:"allocatedStorage,omitempty"`
@@ -72,6 +76,9 @@ type DBSnapshotStatus struct {
 	// at the time of the DB snapshot.
 	// +kubebuilder:validation:Optional
 	AvailabilityZone *string `json:"availabilityZone,omitempty"`
+	// The number of days for which automatic DB snapshots are retained.
+	// +kubebuilder:validation:Optional
+	BackupRetentionPeriod *int64 `json:"backupRetentionPeriod,omitempty"`
 	// The identifier for the source DB instance, which can't be changed and which
 	// is unique to an Amazon Web Services Region.
 	// +kubebuilder:validation:Optional
@@ -118,10 +125,19 @@ type DBSnapshotStatus struct {
 	// of the snapshot.
 	// +kubebuilder:validation:Optional
 	Port *int64 `json:"port,omitempty"`
+	// The daily time range during which automated backups are created if automated
+	// backups are enabled, as determined by the BackupRetentionPeriod.
+	// +kubebuilder:validation:Optional
+	PreferredBackupWindow *string `json:"preferredBackupWindow,omitempty"`
 	// The number of CPU cores and the number of threads per core for the DB instance
 	// class of the DB instance when the DB snapshot was created.
 	// +kubebuilder:validation:Optional
 	ProcessorFeatures []*ProcessorFeature `json:"processorFeatures,omitempty"`
+	// Specifies the name of the Availability Zone where RDS stores the DB snapshot.
+	// This value is valid only for snapshots that RDS stores on a Dedicated Local
+	// Zone.
+	// +kubebuilder:validation:Optional
+	SnapshotAvailabilityZone *string `json:"snapshotAvailabilityZone,omitempty"`
 	// Specifies when the snapshot was taken in Coordinated Universal Time (UTC).
 	// Changes for the copy when the snapshot is copied.
 	// +kubebuilder:validation:Optional
@@ -137,8 +153,8 @@ type DBSnapshotStatus struct {
 	// hours.
 	// +kubebuilder:validation:Optional
 	SnapshotDatabaseTime *metav1.Time `json:"snapshotDatabaseTime,omitempty"`
-	// Specifies where manual snapshots are stored: Amazon Web Services Outposts
-	// or the Amazon Web Services Region.
+	// Specifies where manual snapshots are stored: Dedicated Local Zones, Amazon
+	// Web Services Outposts or the Amazon Web Services Region.
 	// +kubebuilder:validation:Optional
 	SnapshotTarget *string `json:"snapshotTarget,omitempty"`
 	// Provides the type of the DB snapshot.
@@ -156,6 +172,18 @@ type DBSnapshotStatus struct {
 	// Specifies the status of this DB snapshot.
 	// +kubebuilder:validation:Optional
 	Status *string `json:"status,omitempty"`
+	// The type of encryption used to protect data at rest in the DB snapshot. Possible
+	// values:
+	//
+	//    * none - The DB snapshot is not encrypted.
+	//
+	//    * sse-rds - The DB snapshot is encrypted using an Amazon Web Services
+	//    owned KMS key.
+	//
+	//    * sse-kms - The DB snapshot is encrypted using a customer managed KMS
+	//    key or Amazon Web Services managed KMS key.
+	// +kubebuilder:validation:Optional
+	StorageEncryptionType *string `json:"storageEncryptionType,omitempty"`
 	// Specifies the storage throughput for the DB snapshot.
 	// +kubebuilder:validation:Optional
 	StorageThroughput *int64 `json:"storageThroughput,omitempty"`

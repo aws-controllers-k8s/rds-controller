@@ -140,6 +140,33 @@ spec:
                 - ownerAccountID
                 - region
                 type: object
+              additionalStorageVolumes:
+                description: |-
+                  The additional storage volumes associated with the DB snapshot. RDS supports
+                  additional storage volumes for RDS for Oracle and RDS for SQL Server.
+                items:
+                  description: |-
+                    Contains details about an additional storage volume for a DB instance. RDS
+                    support additional storage volumes for RDS for Oracle and RDS for SQL Server.
+                  properties:
+                    allocatedStorage:
+                      format: int64
+                      type: integer
+                    iops:
+                      format: int64
+                      type: integer
+                    maxAllocatedStorage:
+                      format: int64
+                      type: integer
+                    storageThroughput:
+                      format: int64
+                      type: integer
+                    storageType:
+                      type: string
+                    volumeName:
+                      type: string
+                  type: object
+                type: array
               allocatedStorage:
                 description: Specifies the allocated storage size in gibibytes (GiB).
                 format: int64
@@ -149,6 +176,11 @@ spec:
                   Specifies the name of the Availability Zone the DB instance was located in
                   at the time of the DB snapshot.
                 type: string
+              backupRetentionPeriod:
+                description: The number of days for which automatic DB snapshots are
+                  retained.
+                format: int64
+                type: integer
               conditions:
                 description: |-
                   All CRs managed by ACK have a common `Status.Conditions` member that
@@ -249,6 +281,11 @@ spec:
                   of the snapshot.
                 format: int64
                 type: integer
+              preferredBackupWindow:
+                description: |-
+                  The daily time range during which automated backups are created if automated
+                  backups are enabled, as determined by the BackupRetentionPeriod.
+                type: string
               processorFeatures:
                 description: |-
                   The number of CPU cores and the number of threads per core for the DB instance
@@ -290,15 +327,17 @@ spec:
                     If you call DescribeDBInstances, ProcessorFeature returns non-null values
                     only if the following conditions are met:
 
-                       * You are accessing an Oracle DB instance.
+                       * You are accessing an Oracle or SQL Server DB instance.
 
-                       * Your Oracle DB instance class supports configuring the number of CPU
-                       cores and threads per core.
+                       * Your Oracle or SQL Server DB instance class supports configuring the
+                       number of CPU cores and threads per core.
 
                        * The current number CPU cores and threads is set to a non-default value.
 
                     For more information, see Configuring the processor for a DB instance class
-                    in RDS for Oracle (https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.DBInstanceClass.html#USER_ConfigureProcessor)
+                    in RDS for Oracle (https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.DBInstanceClass.html#USER_ConfigureProcessor),
+                    Optimizing your RDS for SQL Server CPU (https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/SQLServer.Concepts.General.OptimizeCPU.html),
+                    and DB instance classes (https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.DBInstanceClass.html)
                     in the Amazon RDS User Guide.
                   properties:
                     name:
@@ -307,6 +346,12 @@ spec:
                       type: string
                   type: object
                 type: array
+              snapshotAvailabilityZone:
+                description: |-
+                  Specifies the name of the Availability Zone where RDS stores the DB snapshot.
+                  This value is valid only for snapshots that RDS stores on a Dedicated Local
+                  Zone.
+                type: string
               snapshotCreateTime:
                 description: |-
                   Specifies when the snapshot was taken in Coordinated Universal Time (UTC).
@@ -328,8 +373,8 @@ spec:
                 type: string
               snapshotTarget:
                 description: |-
-                  Specifies where manual snapshots are stored: Amazon Web Services Outposts
-                  or the Amazon Web Services Region.
+                  Specifies where manual snapshots are stored: Dedicated Local Zones, Amazon
+                  Web Services Outposts or the Amazon Web Services Region.
                 type: string
               snapshotType:
                 description: Provides the type of the DB snapshot.
@@ -347,6 +392,19 @@ spec:
                 type: string
               status:
                 description: Specifies the status of this DB snapshot.
+                type: string
+              storageEncryptionType:
+                description: |-
+                  The type of encryption used to protect data at rest in the DB snapshot. Possible
+                  values:
+
+                     * none - The DB snapshot is not encrypted.
+
+                     * sse-rds - The DB snapshot is encrypted using an Amazon Web Services
+                     owned KMS key.
+
+                     * sse-kms - The DB snapshot is encrypted using a customer managed KMS
+                     key or Amazon Web Services managed KMS key.
                 type: string
               storageThroughput:
                 description: Specifies the storage throughput for the DB snapshot.

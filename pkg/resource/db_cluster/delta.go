@@ -555,6 +555,13 @@ func newResourceDelta(
 	if !equality.Semantic.Equalities.DeepEqual(a.ko.Spec.VPCSecurityGroupRefs, b.ko.Spec.VPCSecurityGroupRefs) {
 		delta.Add("Spec.VPCSecurityGroupRefs", a.ko.Spec.VPCSecurityGroupRefs, b.ko.Spec.VPCSecurityGroupRefs)
 	}
+	if ackcompare.HasNilDifference(a.ko.Spec.WithExpressConfiguration, b.ko.Spec.WithExpressConfiguration) {
+		delta.Add("Spec.WithExpressConfiguration", a.ko.Spec.WithExpressConfiguration, b.ko.Spec.WithExpressConfiguration)
+	} else if a.ko.Spec.WithExpressConfiguration != nil && b.ko.Spec.WithExpressConfiguration != nil {
+		if *a.ko.Spec.WithExpressConfiguration != *b.ko.Spec.WithExpressConfiguration {
+			delta.Add("Spec.WithExpressConfiguration", a.ko.Spec.WithExpressConfiguration, b.ko.Spec.WithExpressConfiguration)
+		}
+	}
 
 	return delta
 }
