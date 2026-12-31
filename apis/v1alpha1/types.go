@@ -113,12 +113,51 @@ type AccountQuota struct {
 	AccountQuotaName *string `json:"accountQuotaName,omitempty"`
 }
 
+// Contains details about an additional storage volume for a DB instance. RDS
+// support additional storage volumes for RDS for Oracle and RDS for SQL Server.
+type AdditionalStorageVolume struct {
+	AllocatedStorage    *int64  `json:"allocatedStorage,omitempty"`
+	IOPS                *int64  `json:"iops,omitempty"`
+	MaxAllocatedStorage *int64  `json:"maxAllocatedStorage,omitempty"`
+	StorageThroughput   *int64  `json:"storageThroughput,omitempty"`
+	StorageType         *string `json:"storageType,omitempty"`
+	VolumeName          *string `json:"volumeName,omitempty"`
+}
+
+// Contains information about an additional storage volume for a DB instance.
+type AdditionalStorageVolumeOutput struct {
+	AllocatedStorage    *int64  `json:"allocatedStorage,omitempty"`
+	IOPS                *int64  `json:"iops,omitempty"`
+	MaxAllocatedStorage *int64  `json:"maxAllocatedStorage,omitempty"`
+	StorageThroughput   *int64  `json:"storageThroughput,omitempty"`
+	StorageType         *string `json:"storageType,omitempty"`
+	StorageVolumeStatus *string `json:"storageVolumeStatus,omitempty"`
+	VolumeName          *string `json:"volumeName,omitempty"`
+}
+
 // Contains Availability Zone information.
 //
 // This data type is used as an element in the OrderableDBInstanceOption data
 // type.
 type AvailabilityZone struct {
 	Name *string `json:"name,omitempty"`
+}
+
+// Contains the available options for additional storage volumes for a DB instance
+// class.
+type AvailableAdditionalStorageVolumesOption struct {
+	MaxIOPS                    *int64   `json:"maxIOPS,omitempty"`
+	MaxIOPSPerGib              *float64 `json:"maxIOPSPerGib,omitempty"`
+	MaxStorageSize             *int64   `json:"maxStorageSize,omitempty"`
+	MaxStorageThroughput       *int64   `json:"maxStorageThroughput,omitempty"`
+	MinIOPS                    *int64   `json:"minIOPS,omitempty"`
+	MinIOPSPerGib              *float64 `json:"minIOPSPerGib,omitempty"`
+	MinStorageSize             *int64   `json:"minStorageSize,omitempty"`
+	MinStorageThroughput       *int64   `json:"minStorageThroughput,omitempty"`
+	StorageType                *string  `json:"storageType,omitempty"`
+	SupportsIOPS               *bool    `json:"supportsIOPS,omitempty"`
+	SupportsStorageAutoscaling *bool    `json:"supportsStorageAutoscaling,omitempty"`
+	SupportsStorageThroughput  *bool    `json:"supportsStorageThroughput,omitempty"`
 }
 
 // Contains the available processor feature information for the DB instance
@@ -226,7 +265,6 @@ type ClusterPendingModifiedValues struct {
 // pool associated with a DBProxyTargetGroup.
 type ConnectionPoolConfiguration struct {
 	ConnectionBorrowTimeout   *int64    `json:"connectionBorrowTimeout,omitempty"`
-	InitQuery                 *string   `json:"initQuery,omitempty"`
 	MaxConnectionsPercent     *int64    `json:"maxConnectionsPercent,omitempty"`
 	MaxIdleConnectionsPercent *int64    `json:"maxIdleConnectionsPercent,omitempty"`
 	SessionPinningFilters     []*string `json:"sessionPinningFilters,omitempty"`
@@ -236,7 +274,6 @@ type ConnectionPoolConfiguration struct {
 // pool associated with a DBProxyTarget.
 type ConnectionPoolConfigurationInfo struct {
 	ConnectionBorrowTimeout   *int64    `json:"connectionBorrowTimeout,omitempty"`
-	InitQuery                 *string   `json:"initQuery,omitempty"`
 	MaxConnectionsPercent     *int64    `json:"maxConnectionsPercent,omitempty"`
 	MaxIdleConnectionsPercent *int64    `json:"maxIdleConnectionsPercent,omitempty"`
 	SessionPinningFilters     []*string `json:"sessionPinningFilters,omitempty"`
@@ -276,12 +313,21 @@ type DBClusterAutomatedBackup struct {
 	LicenseModel                     *string      `json:"licenseModel,omitempty"`
 	MasterUsername                   *string      `json:"masterUsername,omitempty"`
 	Port                             *int64       `json:"port,omitempty"`
+	PreferredBackupWindow            *string      `json:"preferredBackupWindow,omitempty"`
 	Region                           *string      `json:"region,omitempty"`
 	Status                           *string      `json:"status,omitempty"`
 	StorageEncrypted                 *bool        `json:"storageEncrypted,omitempty"`
+	StorageEncryptionType            *string      `json:"storageEncryptionType,omitempty"`
 	StorageThroughput                *int64       `json:"storageThroughput,omitempty"`
 	StorageType                      *string      `json:"storageType,omitempty"`
-	VPCID                            *string      `json:"vpcID,omitempty"`
+	// A list of tags.
+	//
+	// For more information, see Tagging Amazon RDS resources (https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_Tagging.html)
+	// in the Amazon RDS User Guide or Tagging Amazon Aurora and Amazon RDS resources
+	// (https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/USER_Tagging.html)
+	// in the Amazon Aurora User Guide.
+	TagList []*Tag  `json:"tagList,omitempty"`
+	VPCID   *string `json:"vpcID,omitempty"`
 }
 
 // This data type represents the information you need to connect to an Amazon
@@ -369,6 +415,7 @@ type DBClusterSnapshotAttributesResult struct {
 type DBClusterSnapshot_SDK struct {
 	AllocatedStorage                 *int64       `json:"allocatedStorage,omitempty"`
 	AvailabilityZones                []*string    `json:"availabilityZones,omitempty"`
+	BackupRetentionPeriod            *int64       `json:"backupRetentionPeriod,omitempty"`
 	ClusterCreateTime                *metav1.Time `json:"clusterCreateTime,omitempty"`
 	DBClusterIdentifier              *string      `json:"dbClusterIdentifier,omitempty"`
 	DBClusterSnapshotARN             *string      `json:"dbClusterSnapshotARN,omitempty"`
@@ -383,11 +430,13 @@ type DBClusterSnapshot_SDK struct {
 	MasterUsername                   *string      `json:"masterUsername,omitempty"`
 	PercentProgress                  *int64       `json:"percentProgress,omitempty"`
 	Port                             *int64       `json:"port,omitempty"`
+	PreferredBackupWindow            *string      `json:"preferredBackupWindow,omitempty"`
 	SnapshotCreateTime               *metav1.Time `json:"snapshotCreateTime,omitempty"`
 	SnapshotType                     *string      `json:"snapshotType,omitempty"`
 	SourceDBClusterSnapshotARN       *string      `json:"sourceDBClusterSnapshotARN,omitempty"`
 	Status                           *string      `json:"status,omitempty"`
 	StorageEncrypted                 *bool        `json:"storageEncrypted,omitempty"`
+	StorageEncryptionType            *string      `json:"storageEncryptionType,omitempty"`
 	// A list of tags.
 	//
 	// For more information, see Tagging Amazon RDS resources (https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_Tagging.html)
@@ -469,6 +518,7 @@ type DBCluster_SDK struct {
 	HostedZoneID                     *string                       `json:"hostedZoneID,omitempty"`
 	HTTPEndpointEnabled              *bool                         `json:"httpEndpointEnabled,omitempty"`
 	IAMDatabaseAuthenticationEnabled *bool                         `json:"iamDatabaseAuthenticationEnabled,omitempty"`
+	InternetAccessGatewayEnabled     *bool                         `json:"internetAccessGatewayEnabled,omitempty"`
 	IOPS                             *int64                        `json:"iops,omitempty"`
 	KMSKeyID                         *string                       `json:"kmsKeyID,omitempty"`
 	LatestRestorableTime             *metav1.Time                  `json:"latestRestorableTime,omitempty"`
@@ -505,7 +555,8 @@ type DBCluster_SDK struct {
 	//
 	// For more information, see Using Amazon Aurora Serverless v1 (https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless.html)
 	// in the Amazon Aurora User Guide.
-	ScalingConfigurationInfo *ScalingConfigurationInfo `json:"scalingConfigurationInfo,omitempty"`
+	ScalingConfigurationInfo    *ScalingConfigurationInfo `json:"scalingConfigurationInfo,omitempty"`
+	ServerlessV2PlatformVersion *string                   `json:"serverlessV2PlatformVersion,omitempty"`
 	// The scaling configuration for an Aurora Serverless v2 DB cluster.
 	//
 	// For more information, see Using Amazon Aurora Serverless v2 (https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2.html)
@@ -513,6 +564,7 @@ type DBCluster_SDK struct {
 	ServerlessV2ScalingConfiguration *ServerlessV2ScalingConfigurationInfo `json:"serverlessV2ScalingConfiguration,omitempty"`
 	Status                           *string                               `json:"status,omitempty"`
 	StorageEncrypted                 *bool                                 `json:"storageEncrypted,omitempty"`
+	StorageEncryptionType            *string                               `json:"storageEncryptionType,omitempty"`
 	StorageType                      *string                               `json:"storageType,omitempty"`
 	// A list of tags.
 	//
@@ -520,8 +572,10 @@ type DBCluster_SDK struct {
 	// in the Amazon RDS User Guide or Tagging Amazon Aurora and Amazon RDS resources
 	// (https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/USER_Tagging.html)
 	// in the Amazon Aurora User Guide.
-	TagList           []*Tag                        `json:"tagList,omitempty"`
-	VPCSecurityGroups []*VPCSecurityGroupMembership `json:"vpcSecurityGroups,omitempty"`
+	TagList              []*Tag                        `json:"tagList,omitempty"`
+	UpgradeRolloutOrder  *string                       `json:"upgradeRolloutOrder,omitempty"`
+	VPCNetworkingEnabled *bool                         `json:"vpcNetworkingEnabled,omitempty"`
+	VPCSecurityGroups    []*VPCSecurityGroupMembership `json:"vpcSecurityGroups,omitempty"`
 }
 
 // This data type is used as a response element in the action DescribeDBEngineVersions.
@@ -532,11 +586,13 @@ type DBEngineVersion struct {
 	DBEngineVersionARN                        *string      `json:"dbEngineVersionARN,omitempty"`
 	DBEngineVersionDescription                *string      `json:"dbEngineVersionDescription,omitempty"`
 	DBParameterGroupFamily                    *string      `json:"dbParameterGroupFamily,omitempty"`
+	DatabaseInstallationFiles                 []*string    `json:"databaseInstallationFiles,omitempty"`
 	DatabaseInstallationFilesS3BucketName     *string      `json:"databaseInstallationFilesS3BucketName,omitempty"`
 	DatabaseInstallationFilesS3Prefix         *string      `json:"databaseInstallationFilesS3Prefix,omitempty"`
 	Engine                                    *string      `json:"engine,omitempty"`
 	EngineVersion                             *string      `json:"engineVersion,omitempty"`
 	ExportableLogTypes                        []*string    `json:"exportableLogTypes,omitempty"`
+	FailureReason                             *string      `json:"failureReason,omitempty"`
 	KMSKeyID                                  *string      `json:"kmsKeyID,omitempty"`
 	MajorEngineVersion                        *string      `json:"majorEngineVersion,omitempty"`
 	Status                                    *string      `json:"status,omitempty"`
@@ -563,6 +619,7 @@ type DBEngineVersion struct {
 // logs, and the database instance properties that existed at the time you deleted
 // the source instance.
 type DBInstanceAutomatedBackup struct {
+	AdditionalStorageVolumes               []*AdditionalStorageVolume               `json:"additionalStorageVolumes,omitempty"`
 	AllocatedStorage                       *int64                                   `json:"allocatedStorage,omitempty"`
 	AvailabilityZone                       *string                                  `json:"availabilityZone,omitempty"`
 	AWSBackupRecoveryPointARN              *string                                  `json:"awsBackupRecoveryPointARN,omitempty"`
@@ -586,13 +643,22 @@ type DBInstanceAutomatedBackup struct {
 	MultiTenant                            *bool                                    `json:"multiTenant,omitempty"`
 	OptionGroupName                        *string                                  `json:"optionGroupName,omitempty"`
 	Port                                   *int64                                   `json:"port,omitempty"`
+	PreferredBackupWindow                  *string                                  `json:"preferredBackupWindow,omitempty"`
 	Region                                 *string                                  `json:"region,omitempty"`
 	Status                                 *string                                  `json:"status,omitempty"`
+	StorageEncryptionType                  *string                                  `json:"storageEncryptionType,omitempty"`
 	StorageThroughput                      *int64                                   `json:"storageThroughput,omitempty"`
 	StorageType                            *string                                  `json:"storageType,omitempty"`
-	TDECredentialARN                       *string                                  `json:"tdeCredentialARN,omitempty"`
-	Timezone                               *string                                  `json:"timezone,omitempty"`
-	VPCID                                  *string                                  `json:"vpcID,omitempty"`
+	// A list of tags.
+	//
+	// For more information, see Tagging Amazon RDS resources (https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_Tagging.html)
+	// in the Amazon RDS User Guide or Tagging Amazon Aurora and Amazon RDS resources
+	// (https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/USER_Tagging.html)
+	// in the Amazon Aurora User Guide.
+	TagList          []*Tag  `json:"tagList,omitempty"`
+	TDECredentialARN *string `json:"tdeCredentialARN,omitempty"`
+	Timezone         *string `json:"timezone,omitempty"`
+	VPCID            *string `json:"vpcID,omitempty"`
 }
 
 // Automated backups of a DB instance replicated to another Amazon Web Services
@@ -745,11 +811,20 @@ type DBInstance_SDK struct {
 	SecondaryAvailabilityZone             *string                       `json:"secondaryAvailabilityZone,omitempty"`
 	StatusInfos                           []*DBInstanceStatusInfo       `json:"statusInfos,omitempty"`
 	StorageEncrypted                      *bool                         `json:"storageEncrypted,omitempty"`
+	StorageEncryptionType                 *string                       `json:"storageEncryptionType,omitempty"`
 	StorageThroughput                     *int64                        `json:"storageThroughput,omitempty"`
 	StorageType                           *string                       `json:"storageType,omitempty"`
+	StorageVolumeStatus                   *string                       `json:"storageVolumeStatus,omitempty"`
 	TDECredentialARN                      *string                       `json:"tdeCredentialARN,omitempty"`
 	Timezone                              *string                       `json:"timezone,omitempty"`
+	UpgradeRolloutOrder                   *string                       `json:"upgradeRolloutOrder,omitempty"`
 	VPCSecurityGroups                     []*VPCSecurityGroupMembership `json:"vpcSecurityGroups,omitempty"`
+}
+
+// This data type is used as a response element in the operation DescribeDBMajorEngineVersions.
+type DBMajorEngineVersion struct {
+	Engine             *string `json:"engine,omitempty"`
+	MajorEngineVersion *string `json:"majorEngineVersion,omitempty"`
 }
 
 // The status of the DB parameter group.
@@ -967,33 +1042,38 @@ type DBSnapshotTenantDatabase struct {
 //
 // This data type is used as a response element in the DescribeDBSnapshots action.
 type DBSnapshot_SDK struct {
-	AllocatedStorage                 *int64              `json:"allocatedStorage,omitempty"`
-	AvailabilityZone                 *string             `json:"availabilityZone,omitempty"`
-	DBInstanceIdentifier             *string             `json:"dbInstanceIdentifier,omitempty"`
-	DBSnapshotARN                    *string             `json:"dbSnapshotARN,omitempty"`
-	DBSnapshotIdentifier             *string             `json:"dbSnapshotIdentifier,omitempty"`
-	DBIResourceID                    *string             `json:"dbiResourceID,omitempty"`
-	Encrypted                        *bool               `json:"encrypted,omitempty"`
-	Engine                           *string             `json:"engine,omitempty"`
-	IAMDatabaseAuthenticationEnabled *bool               `json:"iamDatabaseAuthenticationEnabled,omitempty"`
-	InstanceCreateTime               *metav1.Time        `json:"instanceCreateTime,omitempty"`
-	IOPS                             *int64              `json:"iops,omitempty"`
-	KMSKeyID                         *string             `json:"kmsKeyID,omitempty"`
-	LicenseModel                     *string             `json:"licenseModel,omitempty"`
-	MasterUsername                   *string             `json:"masterUsername,omitempty"`
-	OriginalSnapshotCreateTime       *metav1.Time        `json:"originalSnapshotCreateTime,omitempty"`
-	PercentProgress                  *int64              `json:"percentProgress,omitempty"`
-	Port                             *int64              `json:"port,omitempty"`
-	ProcessorFeatures                []*ProcessorFeature `json:"processorFeatures,omitempty"`
-	SnapshotCreateTime               *metav1.Time        `json:"snapshotCreateTime,omitempty"`
-	SnapshotDatabaseTime             *metav1.Time        `json:"snapshotDatabaseTime,omitempty"`
-	SnapshotTarget                   *string             `json:"snapshotTarget,omitempty"`
-	SnapshotType                     *string             `json:"snapshotType,omitempty"`
-	SourceDBSnapshotIdentifier       *string             `json:"sourceDBSnapshotIdentifier,omitempty"`
-	SourceRegion                     *string             `json:"sourceRegion,omitempty"`
-	Status                           *string             `json:"status,omitempty"`
-	StorageThroughput                *int64              `json:"storageThroughput,omitempty"`
-	StorageType                      *string             `json:"storageType,omitempty"`
+	AdditionalStorageVolumes         []*AdditionalStorageVolume `json:"additionalStorageVolumes,omitempty"`
+	AllocatedStorage                 *int64                     `json:"allocatedStorage,omitempty"`
+	AvailabilityZone                 *string                    `json:"availabilityZone,omitempty"`
+	BackupRetentionPeriod            *int64                     `json:"backupRetentionPeriod,omitempty"`
+	DBInstanceIdentifier             *string                    `json:"dbInstanceIdentifier,omitempty"`
+	DBSnapshotARN                    *string                    `json:"dbSnapshotARN,omitempty"`
+	DBSnapshotIdentifier             *string                    `json:"dbSnapshotIdentifier,omitempty"`
+	DBIResourceID                    *string                    `json:"dbiResourceID,omitempty"`
+	Encrypted                        *bool                      `json:"encrypted,omitempty"`
+	Engine                           *string                    `json:"engine,omitempty"`
+	IAMDatabaseAuthenticationEnabled *bool                      `json:"iamDatabaseAuthenticationEnabled,omitempty"`
+	InstanceCreateTime               *metav1.Time               `json:"instanceCreateTime,omitempty"`
+	IOPS                             *int64                     `json:"iops,omitempty"`
+	KMSKeyID                         *string                    `json:"kmsKeyID,omitempty"`
+	LicenseModel                     *string                    `json:"licenseModel,omitempty"`
+	MasterUsername                   *string                    `json:"masterUsername,omitempty"`
+	OriginalSnapshotCreateTime       *metav1.Time               `json:"originalSnapshotCreateTime,omitempty"`
+	PercentProgress                  *int64                     `json:"percentProgress,omitempty"`
+	Port                             *int64                     `json:"port,omitempty"`
+	PreferredBackupWindow            *string                    `json:"preferredBackupWindow,omitempty"`
+	ProcessorFeatures                []*ProcessorFeature        `json:"processorFeatures,omitempty"`
+	SnapshotAvailabilityZone         *string                    `json:"snapshotAvailabilityZone,omitempty"`
+	SnapshotCreateTime               *metav1.Time               `json:"snapshotCreateTime,omitempty"`
+	SnapshotDatabaseTime             *metav1.Time               `json:"snapshotDatabaseTime,omitempty"`
+	SnapshotTarget                   *string                    `json:"snapshotTarget,omitempty"`
+	SnapshotType                     *string                    `json:"snapshotType,omitempty"`
+	SourceDBSnapshotIdentifier       *string                    `json:"sourceDBSnapshotIdentifier,omitempty"`
+	SourceRegion                     *string                    `json:"sourceRegion,omitempty"`
+	Status                           *string                    `json:"status,omitempty"`
+	StorageEncryptionType            *string                    `json:"storageEncryptionType,omitempty"`
+	StorageThroughput                *int64                     `json:"storageThroughput,omitempty"`
+	StorageType                      *string                    `json:"storageType,omitempty"`
 	// A list of tags.
 	//
 	// For more information, see Tagging Amazon RDS resources (https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_Tagging.html)
@@ -1192,6 +1272,7 @@ type GlobalCluster_SDK struct {
 	GlobalClusterResourceID *string                `json:"globalClusterResourceID,omitempty"`
 	Status                  *string                `json:"status,omitempty"`
 	StorageEncrypted        *bool                  `json:"storageEncrypted,omitempty"`
+	StorageEncryptionType   *string                `json:"storageEncryptionType,omitempty"`
 	// A list of tags.
 	//
 	// For more information, see Tagging Amazon RDS resources (https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_Tagging.html)
@@ -1218,7 +1299,8 @@ type Integration struct {
 	// in the Amazon RDS User Guide or Tagging Amazon Aurora and Amazon RDS resources
 	// (https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/USER_Tagging.html)
 	// in the Amazon Aurora User Guide.
-	Tags []*Tag `json:"tags,omitempty"`
+	Tags      []*Tag  `json:"tags,omitempty"`
+	TargetARN *string `json:"targetARN,omitempty"`
 }
 
 // An error associated with a zero-ETL integration with Amazon Redshift.
@@ -1262,6 +1344,17 @@ type MetricReference struct {
 type MinimumEngineVersionPerAllowedValue struct {
 	AllowedValue         *string `json:"allowedValue,omitempty"`
 	MinimumEngineVersion *string `json:"minimumEngineVersion,omitempty"`
+}
+
+// Contains details about the modification of an additional storage volume.
+type ModifyAdditionalStorageVolume struct {
+	AllocatedStorage    *int64  `json:"allocatedStorage,omitempty"`
+	IOPS                *int64  `json:"iops,omitempty"`
+	MaxAllocatedStorage *int64  `json:"maxAllocatedStorage,omitempty"`
+	SetForDelete        *bool   `json:"setForDelete,omitempty"`
+	StorageThroughput   *int64  `json:"storageThroughput,omitempty"`
+	StorageType         *string `json:"storageType,omitempty"`
+	VolumeName          *string `json:"volumeName,omitempty"`
 }
 
 // The details of an option.
@@ -1346,7 +1439,6 @@ type OptionSetting struct {
 	IsCollection  *bool   `json:"isCollection,omitempty"`
 	IsModifiable  *bool   `json:"isModifiable,omitempty"`
 	Name          *string `json:"name,omitempty"`
-	Value         *string `json:"value,omitempty"`
 }
 
 // The version for an option. Option group option versions are returned by the
@@ -1382,10 +1474,12 @@ type OrderableDBInstanceOption struct {
 	StorageType                       *string   `json:"storageType,omitempty"`
 	SupportedEngineModes              []*string `json:"supportedEngineModes,omitempty"`
 	SupportedNetworkTypes             []*string `json:"supportedNetworkTypes,omitempty"`
+	SupportsAdditionalStorageVolumes  *bool     `json:"supportsAdditionalStorageVolumes,omitempty"`
 	SupportsClusters                  *bool     `json:"supportsClusters,omitempty"`
 	SupportsDedicatedLogVolume        *bool     `json:"supportsDedicatedLogVolume,omitempty"`
 	SupportsEnhancedMonitoring        *bool     `json:"supportsEnhancedMonitoring,omitempty"`
 	SupportsGlobalDatabases           *bool     `json:"supportsGlobalDatabases,omitempty"`
+	SupportsHTTPEndpoint              *bool     `json:"supportsHTTPEndpoint,omitempty"`
 	SupportsIAMDatabaseAuthentication *bool     `json:"supportsIAMDatabaseAuthentication,omitempty"`
 	SupportsIOPS                      *bool     `json:"supportsIOPS,omitempty"`
 	SupportsKerberosAuthentication    *bool     `json:"supportsKerberosAuthentication,omitempty"`
@@ -1545,15 +1639,17 @@ type PerformanceIssueDetails struct {
 // If you call DescribeDBInstances, ProcessorFeature returns non-null values
 // only if the following conditions are met:
 //
-//   - You are accessing an Oracle DB instance.
+//   - You are accessing an Oracle or SQL Server DB instance.
 //
-//   - Your Oracle DB instance class supports configuring the number of CPU
-//     cores and threads per core.
+//   - Your Oracle or SQL Server DB instance class supports configuring the
+//     number of CPU cores and threads per core.
 //
 //   - The current number CPU cores and threads is set to a non-default value.
 //
 // For more information, see Configuring the processor for a DB instance class
-// in RDS for Oracle (https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.DBInstanceClass.html#USER_ConfigureProcessor)
+// in RDS for Oracle (https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.DBInstanceClass.html#USER_ConfigureProcessor),
+// Optimizing your RDS for SQL Server CPU (https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/SQLServer.Concepts.General.OptimizeCPU.html),
+// and DB instance classes (https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.DBInstanceClass.html)
 // in the Amazon RDS User Guide.
 type ProcessorFeature struct {
 	Name  *string `json:"name,omitempty"`
@@ -1674,11 +1770,11 @@ type ScalingConfigurationInfo struct {
 }
 
 // Specifies any Aurora Serverless v2 properties or limits that differ between
-// Aurora engine versions. You can test the values of this attribute when deciding
-// which Aurora version to use in a new or upgraded DB cluster. You can also
-// retrieve the version of an existing DB cluster and check whether that version
-// supports certain Aurora Serverless v2 features before you attempt to use
-// those features.
+// Aurora engine versions and platform versions. You can test the values of
+// this attribute when deciding which Aurora version to use in a new or upgraded
+// DB cluster. You can also retrieve the version of an existing DB cluster and
+// check whether that version supports certain Aurora Serverless v2 features
+// before you attempt to use those features.
 type ServerlessV2FeaturesSupport struct {
 	MaxCapacity *float64 `json:"maxCapacity,omitempty"`
 	MinCapacity *float64 `json:"minCapacity,omitempty"`
@@ -1731,6 +1827,18 @@ type Subnet struct {
 	SubnetStatus  *string  `json:"subnetStatus,omitempty"`
 }
 
+// This data type is used as a response element in the operation DescribeDBMajorEngineVersions.
+//
+// You can use the information that this data type returns to plan for upgrades.
+//
+// This data type only returns information for the open source engines Amazon
+// RDS for MariaDB, Amazon RDS for MySQL, Amazon RDS for PostgreSQL, Aurora
+// MySQL, and Aurora PostgreSQL.
+type SupportedEngineLifecycle struct {
+	LifecycleSupportEndDate   *metav1.Time `json:"lifecycleSupportEndDate,omitempty"`
+	LifecycleSupportStartDate *metav1.Time `json:"lifecycleSupportStartDate,omitempty"`
+}
+
 // Metadata assigned to an Amazon RDS resource consisting of a key-value pair.
 //
 // For more information, see Tagging Amazon RDS resources (https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_Tagging.html)
@@ -1742,6 +1850,20 @@ type Tag struct {
 	Value *string `json:"value,omitempty"`
 }
 
+// The tags to apply to resources when creating or modifying a DB instance or
+// DB cluster. When you specify a tag, you must specify the resource type to
+// tag, otherwise the request will fail.
+type TagSpecification struct {
+	ResourceType *string `json:"resourceType,omitempty"`
+	// A list of tags.
+	//
+	// For more information, see Tagging Amazon RDS resources (https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_Tagging.html)
+	// in the Amazon RDS User Guide or Tagging Amazon Aurora and Amazon RDS resources
+	// (https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/USER_Tagging.html)
+	// in the Amazon Aurora User Guide.
+	Tags []*Tag `json:"tags,omitempty"`
+}
+
 // Information about the connection health of an RDS Proxy target.
 type TargetHealth struct {
 	Description *string `json:"description,omitempty"`
@@ -1750,13 +1872,22 @@ type TargetHealth struct {
 // A tenant database in the DB instance. This data type is an element in the
 // response to the DescribeTenantDatabases action.
 type TenantDatabase struct {
-	CharacterSetName      *string `json:"characterSetName,omitempty"`
-	DBInstanceIdentifier  *string `json:"dbInstanceIdentifier,omitempty"`
-	DBIResourceID         *string `json:"dbiResourceID,omitempty"`
-	DeletionProtection    *bool   `json:"deletionProtection,omitempty"`
-	MasterUsername        *string `json:"masterUsername,omitempty"`
-	NcharCharacterSetName *string `json:"ncharCharacterSetName,omitempty"`
-	Status                *string `json:"status,omitempty"`
+	CharacterSetName     *string `json:"characterSetName,omitempty"`
+	DBInstanceIdentifier *string `json:"dbInstanceIdentifier,omitempty"`
+	DBIResourceID        *string `json:"dbiResourceID,omitempty"`
+	DeletionProtection   *bool   `json:"deletionProtection,omitempty"`
+	// Contains the secret managed by RDS in Amazon Web Services Secrets Manager
+	// for the master user password.
+	//
+	// For more information, see Password management with Amazon Web Services Secrets
+	// Manager (https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-secrets-manager.html)
+	// in the Amazon RDS User Guide and Password management with Amazon Web Services
+	// Secrets Manager (https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/rds-secrets-manager.html)
+	// in the Amazon Aurora User Guide.
+	MasterUserSecret      *MasterUserSecret `json:"masterUserSecret,omitempty"`
+	MasterUsername        *string           `json:"masterUsername,omitempty"`
+	NcharCharacterSetName *string           `json:"ncharCharacterSetName,omitempty"`
+	Status                *string           `json:"status,omitempty"`
 	// A list of tags.
 	//
 	// For more information, see Tagging Amazon RDS resources (https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_Tagging.html)
@@ -1773,7 +1904,8 @@ type TenantDatabase struct {
 // A response element in the ModifyTenantDatabase operation that describes changes
 // that will be applied. Specific changes are identified by subelements.
 type TenantDatabasePendingModifiedValues struct {
-	TenantDBName *string `json:"tenantDBName,omitempty"`
+	MasterUserPassword *string `json:"masterUserPassword,omitempty"`
+	TenantDBName       *string `json:"tenantDBName,omitempty"`
 }
 
 // A time zone associated with a DBInstance or a DBSnapshot. This data type
@@ -1828,6 +1960,11 @@ type VPCSecurityGroupMembership struct {
 	VPCSecurityGroupID *string `json:"vpcSecurityGroupID,omitempty"`
 }
 
+// Contains the valid options for additional storage volumes for a DB instance.
+type ValidAdditionalStorageOptions struct {
+	SupportsAdditionalStorageVolumes *bool `json:"supportsAdditionalStorageVolumes,omitempty"`
+}
+
 // Information about valid modifications that you can make to your DB instance.
 // Contains the result of a successful call to the DescribeValidDBInstanceModifications
 // action. You can use this information when you call ModifyDBInstance.
@@ -1841,4 +1978,9 @@ type ValidDBInstanceModificationsMessage struct {
 type ValidStorageOptions struct {
 	StorageType                *string `json:"storageType,omitempty"`
 	SupportsStorageAutoscaling *bool   `json:"supportsStorageAutoscaling,omitempty"`
+}
+
+// Contains the valid options for an additional storage volume.
+type ValidVolumeOptions struct {
+	VolumeName *string `json:"volumeName,omitempty"`
 }

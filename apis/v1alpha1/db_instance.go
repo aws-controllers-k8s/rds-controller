@@ -126,6 +126,9 @@ type DBInstanceSpec struct {
 	//
 	// If you create an RDS Custom DB instance, you must set AutoMinorVersionUpgrade
 	// to false.
+	//
+	// For more information about automatic minor version upgrades, see Automatically
+	// upgrading the minor engine version (https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_UpgradeDBInstance.Upgrading.html#USER_UpgradeDBInstance.Upgrading.AutoMinorVersionUpgrades).
 	AutoMinorVersionUpgrade *bool `json:"autoMinorVersionUpgrade,omitempty"`
 	// The Availability Zone (AZ) where the database will be created. For information
 	// on Amazon Web Services Regions and Availability Zones, see Regions and Availability
@@ -170,6 +173,8 @@ type DBInstanceSpec struct {
 	// The location for storing automated backups and manual snapshots.
 	//
 	// Valid Values:
+	//
+	//    * local (Dedicated Local Zone)
 	//
 	//    * outposts (Amazon Web Services Outposts)
 	//
@@ -444,9 +449,8 @@ type DBInstanceSpec struct {
 	DBSubnetGroupRef  *ackv1alpha1.AWSResourceReferenceWrapper `json:"dbSubnetGroupRef,omitempty"`
 	// The mode of Database Insights to enable for the DB instance.
 	//
-	// This setting only applies to Amazon Aurora DB instances.
-	//
-	// Currently, this value is inherited from the DB cluster and can't be changed.
+	// Aurora DB instances inherit this value from the DB cluster, so you can't
+	// change this value.
 	DatabaseInsightsMode *string `json:"databaseInsightsMode,omitempty"`
 	// Specifies whether the DB instance has deletion protection enabled. The database
 	// can't be deleted when deletion protection is enabled. By default, deletion
@@ -493,17 +497,17 @@ type DBInstanceSpec struct {
 	//
 	// The following values are valid for each DB engine:
 	//
-	//    * RDS for Db2 - diag.log | notify.log
+	//    * RDS for Db2 - diag.log | notify.log | iam-db-auth-error
 	//
-	//    * RDS for MariaDB - audit | error | general | slowquery
+	//    * RDS for MariaDB - audit | error | general | slowquery | iam-db-auth-error
 	//
 	//    * RDS for Microsoft SQL Server - agent | error
 	//
-	//    * RDS for MySQL - audit | error | general | slowquery
+	//    * RDS for MySQL - audit | error | general | slowquery | iam-db-auth-error
 	//
 	//    * RDS for Oracle - alert | audit | listener | trace | oemagent
 	//
-	//    * RDS for PostgreSQL - postgresql | upgrade
+	//    * RDS for PostgreSQL - postgresql | upgrade | iam-db-auth-error
 	EnableCloudwatchLogsExports []*string `json:"enableCloudwatchLogsExports,omitempty"`
 	// Specifies whether to enable a customer-owned IP address (CoIP) for an RDS
 	// on Outposts DB instance.
@@ -578,6 +582,8 @@ type DBInstanceSpec struct {
 	//    * oracle-se2-cdb
 	//
 	//    * postgres
+	//
+	//    * sqlserver-dev-ee
 	//
 	//    * sqlserver-ee
 	//
@@ -681,8 +687,8 @@ type DBInstanceSpec struct {
 	KMSKeyRef *ackv1alpha1.AWSResourceReferenceWrapper `json:"kmsKeyRef,omitempty"`
 	// The license model information for this DB instance.
 	//
-	// License models for RDS for Db2 require additional configuration. The Bring
-	// Your Own License (BYOL) model requires a custom parameter group and an Amazon
+	// License models for RDS for Db2 require additional configuration. The bring
+	// your own license (BYOL) model requires a custom parameter group and an Amazon
 	// Web Services License Manager self-managed license. The Db2 license through
 	// Amazon Web Services Marketplace model requires an Amazon Web Services Marketplace
 	// subscription. For more information, see Amazon RDS for Db2 licensing options
@@ -823,12 +829,8 @@ type DBInstanceSpec struct {
 	// Specifies whether the DB instance is a Multi-AZ deployment. You can't set
 	// the AvailabilityZone parameter if the DB instance is a Multi-AZ deployment.
 	//
-	// This setting doesn't apply to the following DB instances:
-	//
-	//    * Amazon Aurora (DB instance Availability Zones (AZs) are managed by the
-	//    DB cluster.)
-	//
-	//    * RDS Custom
+	// This setting doesn't apply to Amazon Aurora because the DB instance Availability
+	// Zones (AZs) are managed by the DB cluster.
 	MultiAZ *bool `json:"multiAZ,omitempty"`
 	// The name of the NCHAR character set for the Oracle DB instance.
 	//
@@ -1038,40 +1040,46 @@ type DBInstanceSpec struct {
 	// Specifies whether the DB instance is publicly accessible.
 	//
 	// When the DB instance is publicly accessible and you connect from outside
-	// of the DB instance's virtual private cloud (VPC), its Domain Name System
+	// of the DB instance's virtual private cloud (VPC), its domain name system
 	// (DNS) endpoint resolves to the public IP address. When you connect from within
 	// the same VPC as the DB instance, the endpoint resolves to the private IP
-	// address. Access to the DB instance is ultimately controlled by the security
-	// group it uses. That public access is not permitted if the security group
-	// assigned to the DB instance doesn't permit it.
+	// address. Access to the DB instance is controlled by its security group settings.
 	//
 	// When the DB instance isn't publicly accessible, it is an internal DB instance
 	// with a DNS name that resolves to a private IP address.
 	//
-	// Default: The default behavior varies depending on whether DBSubnetGroupName
-	// is specified.
+	// The default behavior when PubliclyAccessible is not specified depends on
+	// whether a DBSubnetGroup is specified.
 	//
-	// If DBSubnetGroupName isn't specified, and PubliclyAccessible isn't specified,
-	// the following applies:
+	// If DBSubnetGroup isn't specified, PubliclyAccessible defaults to false for
+	// Aurora instances and true for non-Aurora instances.
 	//
-	//    * If the default VPC in the target Region doesn’t have an internet gateway
-	//    attached to it, the DB instance is private.
+	// If DBSubnetGroup is specified, PubliclyAccessible defaults to false unless
+	// the value of DBSubnetGroup is default, in which case PubliclyAccessible defaults
+	// to true.
 	//
-	//    * If the default VPC in the target Region has an internet gateway attached
-	//    to it, the DB instance is public.
-	//
-	// If DBSubnetGroupName is specified, and PubliclyAccessible isn't specified,
-	// the following applies:
-	//
-	//    * If the subnets are part of a VPC that doesn’t have an internet gateway
-	//    attached to it, the DB instance is private.
-	//
-	//    * If the subnets are part of a VPC that has an internet gateway attached
-	//    to it, the DB instance is public.
+	// If PubliclyAccessible is true and the VPC that the DBSubnetGroup is in doesn't
+	// have an internet gateway attached to it, Amazon RDS returns an error.
 	PubliclyAccessible *bool `json:"publiclyAccessible,omitempty"`
-	// The open mode of the replica database: mounted or read-only.
+	// The open mode of the replica database.
 	//
-	// This parameter is only supported for Oracle DB instances.
+	// This parameter is only supported for Db2 DB instances and Oracle DB instances.
+	//
+	// Db2
+	//
+	// Standby DB replicas are included in Db2 Advanced Edition (AE) and Db2 Standard
+	// Edition (SE). The main use case for standby replicas is cross-Region disaster
+	// recovery. Because it doesn't accept user connections, a standby replica can't
+	// serve a read-only workload.
+	//
+	// You can create a combination of standby and read-only DB replicas for the
+	// same primary DB instance. For more information, see Working with replicas
+	// for Amazon RDS for Db2 (https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/db2-replication.html)
+	// in the Amazon RDS User Guide.
+	//
+	// To create standby DB replicas for RDS for Db2, set this parameter to mounted.
+	//
+	// Oracle
 	//
 	// Mounted DB replicas are included in Oracle Database Enterprise Edition. The
 	// main use case for mounted replicas is cross-Region disaster recovery. The
@@ -1080,8 +1088,8 @@ type DBInstanceSpec struct {
 	// replica can't serve a read-only workload.
 	//
 	// You can create a combination of mounted and read-only DB replicas for the
-	// same primary DB instance. For more information, see Working with Oracle Read
-	// Replicas for Amazon RDS (https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/oracle-read-replicas.html)
+	// same primary DB instance. For more information, see Working with read replicas
+	// for Amazon RDS for Oracle (https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/oracle-read-replicas.html)
 	// in the Amazon RDS User Guide.
 	//
 	// For RDS Custom, you must specify this parameter and set it to mounted. The
@@ -1089,8 +1097,14 @@ type DBInstanceSpec struct {
 	// open mode manually.
 	ReplicaMode *string `json:"replicaMode,omitempty"`
 	// The identifier of the DB instance that will act as the source for the read
-	// replica. Each DB instance can have up to 15 read replicas, with the exception
-	// of Oracle and SQL Server, which can have up to five.
+	// replica. Each DB instance can have up to 15 read replicas, except for the
+	// following engines:
+	//
+	//    * Db2 - Can have up to three replicas.
+	//
+	//    * Oracle - Can have up to five read replicas.
+	//
+	//    * SQL Server - Can have up to five read replicas.
 	//
 	// Constraints:
 	//
@@ -1133,7 +1147,8 @@ type DBInstanceSpec struct {
 	// This setting doesn't apply to Amazon Aurora DB instances. The encryption
 	// for DB instances is managed by the DB cluster.
 	StorageEncrypted *bool `json:"storageEncrypted,omitempty"`
-	// The storage throughput value for the DB instance.
+	// The storage throughput value, in mebibyte per second (MiBps), for the DB
+	// instance.
 	//
 	// This setting applies only to the gp3 storage type.
 	//
@@ -1152,7 +1167,7 @@ type DBInstanceSpec struct {
 	//
 	// Valid Values: gp2 | gp3 | io1 | io2 | standard
 	//
-	// Default: io1, if the Iops parameter is specified. Otherwise, gp2.
+	// Default: io1, if the Iops parameter is specified. Otherwise, gp3.
 	StorageType *string `json:"storageType,omitempty"`
 	// Tags to assign to the DB instance.
 	Tags []*Tag `json:"tags,omitempty"`
@@ -1373,6 +1388,32 @@ type DBInstanceStatus struct {
 	// value is blank.
 	// +kubebuilder:validation:Optional
 	StatusInfos []*DBInstanceStatusInfo `json:"statusInfos,omitempty"`
+	// The type of encryption used to protect data at rest in the DB instance. Possible
+	// values:
+	//
+	//    * none - The DB instance is not encrypted.
+	//
+	//    * sse-rds - The DB instance is encrypted using an Amazon Web Services
+	//    owned KMS key.
+	//
+	//    * sse-kms - The DB instance is encrypted using a customer managed KMS
+	//    key or Amazon Web Services managed KMS key.
+	// +kubebuilder:validation:Optional
+	StorageEncryptionType *string `json:"storageEncryptionType,omitempty"`
+	// The detailed status information for storage volumes associated with the DB
+	// instance. This information helps identify which specific volume is causing
+	// the instance to be in a storage-full state.
+	// +kubebuilder:validation:Optional
+	StorageVolumeStatus *string `json:"storageVolumeStatus,omitempty"`
+	// This data type represents the order in which the instances are upgraded.
+	//
+	//    * [first] - Typically used for development or testing environments.
+	//
+	//    * [second] - Default order for resources not specifically configured.
+	//
+	//    * [last] - Usually reserved for production environments.
+	// +kubebuilder:validation:Optional
+	UpgradeRolloutOrder *string `json:"upgradeRolloutOrder,omitempty"`
 	// The list of Amazon EC2 VPC security groups that the DB instance belongs to.
 	// +kubebuilder:validation:Optional
 	VPCSecurityGroups []*VPCSecurityGroupMembership `json:"vpcSecurityGroups,omitempty"`

@@ -156,6 +156,11 @@ spec:
                 items:
                   type: string
                 type: array
+              backupRetentionPeriod:
+                description: The number of days for which automatic DB snapshots are
+                  retained.
+                format: int64
+                type: integer
               clusterCreateTime:
                 description: The time when the DB cluster was created, in Universal
                   Coordinated Time (UTC).
@@ -245,6 +250,11 @@ spec:
                   time of the snapshot.
                 format: int64
                 type: integer
+              preferredBackupWindow:
+                description: |-
+                  The daily time range during which automated backups are created if automated
+                  backups are enabled, as determined by the BackupRetentionPeriod.
+                type: string
               snapshotCreateTime:
                 description: The time when the snapshot was taken, in Universal Coordinated
                   Time (UTC).
@@ -272,6 +282,19 @@ spec:
               storageEncrypted:
                 description: Indicates whether the DB cluster snapshot is encrypted.
                 type: boolean
+              storageEncryptionType:
+                description: |-
+                  The type of encryption used to protect data at rest in the DB cluster snapshot.
+                  Possible values:
+
+                     * none - The DB cluster snapshot is not encrypted.
+
+                     * sse-rds - The DB cluster snapshot is encrypted using an Amazon Web Services
+                     owned KMS key.
+
+                     * sse-kms - The DB cluster snapshot is encrypted using a customer managed
+                     KMS key or Amazon Web Services managed KMS key.
+                type: string
               tagList:
                 items:
                   description: |-

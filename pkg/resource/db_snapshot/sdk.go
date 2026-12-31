@@ -91,6 +91,38 @@ func (rm *resourceManager) sdkFind(
 
 	found := false
 	for _, elem := range resp.DBSnapshots {
+		if elem.AdditionalStorageVolumes != nil {
+			f0 := []*svcapitypes.AdditionalStorageVolume{}
+			for _, f0iter := range elem.AdditionalStorageVolumes {
+				f0elem := &svcapitypes.AdditionalStorageVolume{}
+				if f0iter.AllocatedStorage != nil {
+					allocatedStorageCopy := int64(*f0iter.AllocatedStorage)
+					f0elem.AllocatedStorage = &allocatedStorageCopy
+				}
+				if f0iter.IOPS != nil {
+					iopsCopy := int64(*f0iter.IOPS)
+					f0elem.IOPS = &iopsCopy
+				}
+				if f0iter.MaxAllocatedStorage != nil {
+					maxAllocatedStorageCopy := int64(*f0iter.MaxAllocatedStorage)
+					f0elem.MaxAllocatedStorage = &maxAllocatedStorageCopy
+				}
+				if f0iter.StorageThroughput != nil {
+					storageThroughputCopy := int64(*f0iter.StorageThroughput)
+					f0elem.StorageThroughput = &storageThroughputCopy
+				}
+				if f0iter.StorageType != nil {
+					f0elem.StorageType = f0iter.StorageType
+				}
+				if f0iter.VolumeName != nil {
+					f0elem.VolumeName = f0iter.VolumeName
+				}
+				f0 = append(f0, f0elem)
+			}
+			ko.Status.AdditionalStorageVolumes = f0
+		} else {
+			ko.Status.AdditionalStorageVolumes = nil
+		}
 		if elem.AllocatedStorage != nil {
 			allocatedStorageCopy := int64(*elem.AllocatedStorage)
 			ko.Status.AllocatedStorage = &allocatedStorageCopy
@@ -101,6 +133,12 @@ func (rm *resourceManager) sdkFind(
 			ko.Status.AvailabilityZone = elem.AvailabilityZone
 		} else {
 			ko.Status.AvailabilityZone = nil
+		}
+		if elem.BackupRetentionPeriod != nil {
+			backupRetentionPeriodCopy := int64(*elem.BackupRetentionPeriod)
+			ko.Status.BackupRetentionPeriod = &backupRetentionPeriodCopy
+		} else {
+			ko.Status.BackupRetentionPeriod = nil
 		}
 		if elem.DBInstanceIdentifier != nil {
 			ko.Spec.DBInstanceIdentifier = elem.DBInstanceIdentifier
@@ -182,21 +220,31 @@ func (rm *resourceManager) sdkFind(
 		} else {
 			ko.Status.Port = nil
 		}
+		if elem.PreferredBackupWindow != nil {
+			ko.Status.PreferredBackupWindow = elem.PreferredBackupWindow
+		} else {
+			ko.Status.PreferredBackupWindow = nil
+		}
 		if elem.ProcessorFeatures != nil {
-			f17 := []*svcapitypes.ProcessorFeature{}
-			for _, f17iter := range elem.ProcessorFeatures {
-				f17elem := &svcapitypes.ProcessorFeature{}
-				if f17iter.Name != nil {
-					f17elem.Name = f17iter.Name
+			f20 := []*svcapitypes.ProcessorFeature{}
+			for _, f20iter := range elem.ProcessorFeatures {
+				f20elem := &svcapitypes.ProcessorFeature{}
+				if f20iter.Name != nil {
+					f20elem.Name = f20iter.Name
 				}
-				if f17iter.Value != nil {
-					f17elem.Value = f17iter.Value
+				if f20iter.Value != nil {
+					f20elem.Value = f20iter.Value
 				}
-				f17 = append(f17, f17elem)
+				f20 = append(f20, f20elem)
 			}
-			ko.Status.ProcessorFeatures = f17
+			ko.Status.ProcessorFeatures = f20
 		} else {
 			ko.Status.ProcessorFeatures = nil
+		}
+		if elem.SnapshotAvailabilityZone != nil {
+			ko.Status.SnapshotAvailabilityZone = elem.SnapshotAvailabilityZone
+		} else {
+			ko.Status.SnapshotAvailabilityZone = nil
 		}
 		if elem.SnapshotCreateTime != nil {
 			ko.Status.SnapshotCreateTime = &metav1.Time{*elem.SnapshotCreateTime}
@@ -233,6 +281,11 @@ func (rm *resourceManager) sdkFind(
 		} else {
 			ko.Status.Status = nil
 		}
+		if elem.StorageEncryptionType != "" {
+			ko.Status.StorageEncryptionType = aws.String(string(elem.StorageEncryptionType))
+		} else {
+			ko.Status.StorageEncryptionType = nil
+		}
 		if elem.StorageThroughput != nil {
 			storageThroughputCopy := int64(*elem.StorageThroughput)
 			ko.Status.StorageThroughput = &storageThroughputCopy
@@ -245,18 +298,18 @@ func (rm *resourceManager) sdkFind(
 			ko.Status.StorageType = nil
 		}
 		if elem.TagList != nil {
-			f27 := []*svcapitypes.Tag{}
-			for _, f27iter := range elem.TagList {
-				f27elem := &svcapitypes.Tag{}
-				if f27iter.Key != nil {
-					f27elem.Key = f27iter.Key
+			f32 := []*svcapitypes.Tag{}
+			for _, f32iter := range elem.TagList {
+				f32elem := &svcapitypes.Tag{}
+				if f32iter.Key != nil {
+					f32elem.Key = f32iter.Key
 				}
-				if f27iter.Value != nil {
-					f27elem.Value = f27iter.Value
+				if f32iter.Value != nil {
+					f32elem.Value = f32iter.Value
 				}
-				f27 = append(f27, f27elem)
+				f32 = append(f32, f32elem)
 			}
-			ko.Status.TagList = f27
+			ko.Status.TagList = f32
 		} else {
 			ko.Status.TagList = nil
 		}
@@ -360,6 +413,38 @@ func (rm *resourceManager) sdkCreate(
 	// the original Kubernetes object we passed to the function
 	ko := desired.ko.DeepCopy()
 
+	if resp.DBSnapshot.AdditionalStorageVolumes != nil {
+		f0 := []*svcapitypes.AdditionalStorageVolume{}
+		for _, f0iter := range resp.DBSnapshot.AdditionalStorageVolumes {
+			f0elem := &svcapitypes.AdditionalStorageVolume{}
+			if f0iter.AllocatedStorage != nil {
+				allocatedStorageCopy := int64(*f0iter.AllocatedStorage)
+				f0elem.AllocatedStorage = &allocatedStorageCopy
+			}
+			if f0iter.IOPS != nil {
+				iopsCopy := int64(*f0iter.IOPS)
+				f0elem.IOPS = &iopsCopy
+			}
+			if f0iter.MaxAllocatedStorage != nil {
+				maxAllocatedStorageCopy := int64(*f0iter.MaxAllocatedStorage)
+				f0elem.MaxAllocatedStorage = &maxAllocatedStorageCopy
+			}
+			if f0iter.StorageThroughput != nil {
+				storageThroughputCopy := int64(*f0iter.StorageThroughput)
+				f0elem.StorageThroughput = &storageThroughputCopy
+			}
+			if f0iter.StorageType != nil {
+				f0elem.StorageType = f0iter.StorageType
+			}
+			if f0iter.VolumeName != nil {
+				f0elem.VolumeName = f0iter.VolumeName
+			}
+			f0 = append(f0, f0elem)
+		}
+		ko.Status.AdditionalStorageVolumes = f0
+	} else {
+		ko.Status.AdditionalStorageVolumes = nil
+	}
 	if resp.DBSnapshot.AllocatedStorage != nil {
 		allocatedStorageCopy := int64(*resp.DBSnapshot.AllocatedStorage)
 		ko.Status.AllocatedStorage = &allocatedStorageCopy
@@ -370,6 +455,12 @@ func (rm *resourceManager) sdkCreate(
 		ko.Status.AvailabilityZone = resp.DBSnapshot.AvailabilityZone
 	} else {
 		ko.Status.AvailabilityZone = nil
+	}
+	if resp.DBSnapshot.BackupRetentionPeriod != nil {
+		backupRetentionPeriodCopy := int64(*resp.DBSnapshot.BackupRetentionPeriod)
+		ko.Status.BackupRetentionPeriod = &backupRetentionPeriodCopy
+	} else {
+		ko.Status.BackupRetentionPeriod = nil
 	}
 	if resp.DBSnapshot.DBInstanceIdentifier != nil {
 		ko.Spec.DBInstanceIdentifier = resp.DBSnapshot.DBInstanceIdentifier
@@ -451,21 +542,31 @@ func (rm *resourceManager) sdkCreate(
 	} else {
 		ko.Status.Port = nil
 	}
+	if resp.DBSnapshot.PreferredBackupWindow != nil {
+		ko.Status.PreferredBackupWindow = resp.DBSnapshot.PreferredBackupWindow
+	} else {
+		ko.Status.PreferredBackupWindow = nil
+	}
 	if resp.DBSnapshot.ProcessorFeatures != nil {
-		f17 := []*svcapitypes.ProcessorFeature{}
-		for _, f17iter := range resp.DBSnapshot.ProcessorFeatures {
-			f17elem := &svcapitypes.ProcessorFeature{}
-			if f17iter.Name != nil {
-				f17elem.Name = f17iter.Name
+		f20 := []*svcapitypes.ProcessorFeature{}
+		for _, f20iter := range resp.DBSnapshot.ProcessorFeatures {
+			f20elem := &svcapitypes.ProcessorFeature{}
+			if f20iter.Name != nil {
+				f20elem.Name = f20iter.Name
 			}
-			if f17iter.Value != nil {
-				f17elem.Value = f17iter.Value
+			if f20iter.Value != nil {
+				f20elem.Value = f20iter.Value
 			}
-			f17 = append(f17, f17elem)
+			f20 = append(f20, f20elem)
 		}
-		ko.Status.ProcessorFeatures = f17
+		ko.Status.ProcessorFeatures = f20
 	} else {
 		ko.Status.ProcessorFeatures = nil
+	}
+	if resp.DBSnapshot.SnapshotAvailabilityZone != nil {
+		ko.Status.SnapshotAvailabilityZone = resp.DBSnapshot.SnapshotAvailabilityZone
+	} else {
+		ko.Status.SnapshotAvailabilityZone = nil
 	}
 	if resp.DBSnapshot.SnapshotCreateTime != nil {
 		ko.Status.SnapshotCreateTime = &metav1.Time{*resp.DBSnapshot.SnapshotCreateTime}
@@ -502,6 +603,11 @@ func (rm *resourceManager) sdkCreate(
 	} else {
 		ko.Status.Status = nil
 	}
+	if resp.DBSnapshot.StorageEncryptionType != "" {
+		ko.Status.StorageEncryptionType = aws.String(string(resp.DBSnapshot.StorageEncryptionType))
+	} else {
+		ko.Status.StorageEncryptionType = nil
+	}
 	if resp.DBSnapshot.StorageThroughput != nil {
 		storageThroughputCopy := int64(*resp.DBSnapshot.StorageThroughput)
 		ko.Status.StorageThroughput = &storageThroughputCopy
@@ -514,18 +620,18 @@ func (rm *resourceManager) sdkCreate(
 		ko.Status.StorageType = nil
 	}
 	if resp.DBSnapshot.TagList != nil {
-		f27 := []*svcapitypes.Tag{}
-		for _, f27iter := range resp.DBSnapshot.TagList {
-			f27elem := &svcapitypes.Tag{}
-			if f27iter.Key != nil {
-				f27elem.Key = f27iter.Key
+		f32 := []*svcapitypes.Tag{}
+		for _, f32iter := range resp.DBSnapshot.TagList {
+			f32elem := &svcapitypes.Tag{}
+			if f32iter.Key != nil {
+				f32elem.Key = f32iter.Key
 			}
-			if f27iter.Value != nil {
-				f27elem.Value = f27iter.Value
+			if f32iter.Value != nil {
+				f32elem.Value = f32iter.Value
 			}
-			f27 = append(f27, f27elem)
+			f32 = append(f32, f32elem)
 		}
-		ko.Status.TagList = f27
+		ko.Status.TagList = f32
 	} else {
 		ko.Status.TagList = nil
 	}
@@ -644,6 +750,38 @@ func (rm *resourceManager) sdkUpdate(
 	// the original Kubernetes object we passed to the function
 	ko := desired.ko.DeepCopy()
 
+	if resp.DBSnapshot.AdditionalStorageVolumes != nil {
+		f0 := []*svcapitypes.AdditionalStorageVolume{}
+		for _, f0iter := range resp.DBSnapshot.AdditionalStorageVolumes {
+			f0elem := &svcapitypes.AdditionalStorageVolume{}
+			if f0iter.AllocatedStorage != nil {
+				allocatedStorageCopy := int64(*f0iter.AllocatedStorage)
+				f0elem.AllocatedStorage = &allocatedStorageCopy
+			}
+			if f0iter.IOPS != nil {
+				iopsCopy := int64(*f0iter.IOPS)
+				f0elem.IOPS = &iopsCopy
+			}
+			if f0iter.MaxAllocatedStorage != nil {
+				maxAllocatedStorageCopy := int64(*f0iter.MaxAllocatedStorage)
+				f0elem.MaxAllocatedStorage = &maxAllocatedStorageCopy
+			}
+			if f0iter.StorageThroughput != nil {
+				storageThroughputCopy := int64(*f0iter.StorageThroughput)
+				f0elem.StorageThroughput = &storageThroughputCopy
+			}
+			if f0iter.StorageType != nil {
+				f0elem.StorageType = f0iter.StorageType
+			}
+			if f0iter.VolumeName != nil {
+				f0elem.VolumeName = f0iter.VolumeName
+			}
+			f0 = append(f0, f0elem)
+		}
+		ko.Status.AdditionalStorageVolumes = f0
+	} else {
+		ko.Status.AdditionalStorageVolumes = nil
+	}
 	if resp.DBSnapshot.AllocatedStorage != nil {
 		allocatedStorageCopy := int64(*resp.DBSnapshot.AllocatedStorage)
 		ko.Status.AllocatedStorage = &allocatedStorageCopy
@@ -654,6 +792,12 @@ func (rm *resourceManager) sdkUpdate(
 		ko.Status.AvailabilityZone = resp.DBSnapshot.AvailabilityZone
 	} else {
 		ko.Status.AvailabilityZone = nil
+	}
+	if resp.DBSnapshot.BackupRetentionPeriod != nil {
+		backupRetentionPeriodCopy := int64(*resp.DBSnapshot.BackupRetentionPeriod)
+		ko.Status.BackupRetentionPeriod = &backupRetentionPeriodCopy
+	} else {
+		ko.Status.BackupRetentionPeriod = nil
 	}
 	if resp.DBSnapshot.DBInstanceIdentifier != nil {
 		ko.Spec.DBInstanceIdentifier = resp.DBSnapshot.DBInstanceIdentifier
@@ -735,21 +879,31 @@ func (rm *resourceManager) sdkUpdate(
 	} else {
 		ko.Status.Port = nil
 	}
+	if resp.DBSnapshot.PreferredBackupWindow != nil {
+		ko.Status.PreferredBackupWindow = resp.DBSnapshot.PreferredBackupWindow
+	} else {
+		ko.Status.PreferredBackupWindow = nil
+	}
 	if resp.DBSnapshot.ProcessorFeatures != nil {
-		f17 := []*svcapitypes.ProcessorFeature{}
-		for _, f17iter := range resp.DBSnapshot.ProcessorFeatures {
-			f17elem := &svcapitypes.ProcessorFeature{}
-			if f17iter.Name != nil {
-				f17elem.Name = f17iter.Name
+		f20 := []*svcapitypes.ProcessorFeature{}
+		for _, f20iter := range resp.DBSnapshot.ProcessorFeatures {
+			f20elem := &svcapitypes.ProcessorFeature{}
+			if f20iter.Name != nil {
+				f20elem.Name = f20iter.Name
 			}
-			if f17iter.Value != nil {
-				f17elem.Value = f17iter.Value
+			if f20iter.Value != nil {
+				f20elem.Value = f20iter.Value
 			}
-			f17 = append(f17, f17elem)
+			f20 = append(f20, f20elem)
 		}
-		ko.Status.ProcessorFeatures = f17
+		ko.Status.ProcessorFeatures = f20
 	} else {
 		ko.Status.ProcessorFeatures = nil
+	}
+	if resp.DBSnapshot.SnapshotAvailabilityZone != nil {
+		ko.Status.SnapshotAvailabilityZone = resp.DBSnapshot.SnapshotAvailabilityZone
+	} else {
+		ko.Status.SnapshotAvailabilityZone = nil
 	}
 	if resp.DBSnapshot.SnapshotCreateTime != nil {
 		ko.Status.SnapshotCreateTime = &metav1.Time{*resp.DBSnapshot.SnapshotCreateTime}
@@ -786,6 +940,11 @@ func (rm *resourceManager) sdkUpdate(
 	} else {
 		ko.Status.Status = nil
 	}
+	if resp.DBSnapshot.StorageEncryptionType != "" {
+		ko.Status.StorageEncryptionType = aws.String(string(resp.DBSnapshot.StorageEncryptionType))
+	} else {
+		ko.Status.StorageEncryptionType = nil
+	}
 	if resp.DBSnapshot.StorageThroughput != nil {
 		storageThroughputCopy := int64(*resp.DBSnapshot.StorageThroughput)
 		ko.Status.StorageThroughput = &storageThroughputCopy
@@ -798,18 +957,18 @@ func (rm *resourceManager) sdkUpdate(
 		ko.Status.StorageType = nil
 	}
 	if resp.DBSnapshot.TagList != nil {
-		f27 := []*svcapitypes.Tag{}
-		for _, f27iter := range resp.DBSnapshot.TagList {
-			f27elem := &svcapitypes.Tag{}
-			if f27iter.Key != nil {
-				f27elem.Key = f27iter.Key
+		f32 := []*svcapitypes.Tag{}
+		for _, f32iter := range resp.DBSnapshot.TagList {
+			f32elem := &svcapitypes.Tag{}
+			if f32iter.Key != nil {
+				f32elem.Key = f32iter.Key
 			}
-			if f27iter.Value != nil {
-				f27elem.Value = f27iter.Value
+			if f32iter.Value != nil {
+				f32elem.Value = f32iter.Value
 			}
-			f27 = append(f27, f27elem)
+			f32 = append(f32, f32elem)
 		}
-		ko.Status.TagList = f27
+		ko.Status.TagList = f32
 	} else {
 		ko.Status.TagList = nil
 	}

@@ -71,6 +71,62 @@ ignore:
     - RestoreDBClusterFromSnapshotInput.EngineLifecycleSupport
     - RestoreDBClusterFromSnapshotInput.RdsCustomClusterConfiguration
     - RestoreDBClusterFromSnapshotOutput.DBCluster.RdsCustomClusterConfiguration
+    # Restore-only members with no matching DBCluster spec field.
+    - RestoreDBClusterFromSnapshotInput.EnableInternetAccessGateway
+    - RestoreDBClusterFromSnapshotInput.EnableVPCNetworking
+    - RestoreDBClusterToPointInTimeInput.EnableInternetAccessGateway
+    - RestoreDBClusterToPointInTimeInput.EnableVPCNetworking
+    # Additional storage volumes need ModifyAdditionalStorageVolume.SetForDelete
+    # to remove a volume, which the spec's AdditionalStorageVolume shape cannot
+    # carry. Leave the feature out until that is handled.
+    - CreateDBInstanceInput.AdditionalStorageVolumes
+    - ModifyDBInstanceInput.AdditionalStorageVolumes
+    - RestoreDBInstanceFromDBSnapshotInput.AdditionalStorageVolumes
+    - RestoreDBInstanceToPointInTimeInput.AdditionalStorageVolumes
+    - CreateDBInstanceOutput.DBInstance.AdditionalStorageVolumes
+    - CreateDBInstanceOutput.DBInstance.PendingModifiedValues.AdditionalStorageVolumes
+    # RestoreDBInstanceFromDBSnapshot accepts these for RDS for Oracle only and
+    # rejects them for other engines, which would leave the DBInstance
+    # terminal. Restore without them, as before.
+    - RestoreDBInstanceFromDBSnapshotInput.ManageMasterUserPassword
+    - RestoreDBInstanceFromDBSnapshotInput.MasterUserSecretKmsKeyId
+    # RDS does not return either of these in DescribeDBInstances or
+    # DescribeDBClusters, so the controller could never see a change to them
+    # and a spec edit would never be sent. Leave them out until they can be
+    # compared.
+    - CreateDBClusterInput.MasterUserAuthenticationType
+    - ModifyDBClusterInput.MasterUserAuthenticationType
+    - CreateDBInstanceInput.MasterUserAuthenticationType
+    - ModifyDBInstanceInput.MasterUserAuthenticationType
+    - CreateDBClusterInput.TagSpecifications
+    - CreateDBInstanceInput.TagSpecifications
+    - ModifyDBInstanceInput.TagSpecifications
+    - RestoreDBClusterFromSnapshotInput.TagSpecifications
+    - RestoreDBClusterToPointInTimeInput.TagSpecifications
+    - RestoreDBInstanceFromDBSnapshotInput.TagSpecifications
+    - RestoreDBInstanceToPointInTimeInput.TagSpecifications
+    # A restore inherits the snapshot's maintenance window and cannot set a new
+    # one, and RDS rejects a backup window that overlaps it. Keep applying the
+    # backup window after the restore, together with the maintenance window.
+    - RestoreDBClusterFromSnapshotInput.PreferredBackupWindow
+    - RestoreDBClusterToPointInTimeInput.PreferredBackupWindow
+    - RestoreDBInstanceFromDBSnapshotInput.PreferredBackupWindow
+    - RestoreDBInstanceToPointInTimeInput.PreferredBackupWindow
+    # DescribeDBClusters returns GlobalClusterIdentifier from aws-sdk-go-v2
+    # v1.41.5 on. Setting it from responses would overwrite the declared
+    # spec value, or clear it for a cluster detached from its global cluster.
+    # Keep it an input-only field, as before.
+    - CreateDBClusterOutput.DBCluster.GlobalClusterIdentifier
+    # DBProxy fields new in aws-sdk-go-v2 v1.41.5. RDS defaults them when they
+    # are omitted, so they need late initialization and a custom comparison
+    # before they can be exposed.
+    - CreateDBProxyInput.DefaultAuthScheme
+    - CreateDBProxyInput.EndpointNetworkType
+    - CreateDBProxyInput.TargetConnectionNetworkType
+    - ModifyDBProxyInput.DefaultAuthScheme
+    - CreateDBProxyOutput.DBProxy.DefaultAuthScheme
+    - CreateDBProxyOutput.DBProxy.EndpointNetworkType
+    - CreateDBProxyOutput.DBProxy.TargetConnectionNetworkType
     - DBInstance.DBSecurityGroups
     # We handle Spec.Tags separately...
     - "DescribeDBInstancesOutput.DBInstances.DBInstance.TagList"
@@ -682,6 +738,10 @@ resources:
           pre_delete_include: true
       GlobalClusterIdentifier:
         is_primary_key: true
+        # The aws-sdk-go-v2 v1.41.5 model marks this required on
+        # CreateGlobalCluster. Keep the CRD as it was, so the SDK update does
+        # not change validation for existing GlobalCluster resources.
+        is_required: false
       SourceDBClusterIdentifier:
         references:
           resource: DBCluster
@@ -804,6 +864,11 @@ resources:
           resource: Subnet
           service_name: ec2
           path: Status.SubnetID
+      # The aws-sdk-go-v2 v1.41.5 model makes Auth optional on CreateDBProxy,
+      # because DefaultAuthScheme IAM_AUTH needs none. DefaultAuthScheme is
+      # not exposed yet, so a proxy still needs Auth.
+      Auth:
+        is_required: true
     renames:
       operations:
         CreateDBProxy:

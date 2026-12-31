@@ -56,7 +56,7 @@ type DBClusterParameterGroupSpec struct {
 	// the following command:
 	//
 	// aws rds describe-db-engine-versions --query "DBEngineVersions[].DBParameterGroupFamily"
-	// --engine
+	// --engine <engine>
 	//
 	// For example, to list all of the available parameter group families for the
 	// Aurora PostgreSQL DB engine, use the following command:
